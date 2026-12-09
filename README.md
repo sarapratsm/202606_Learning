@@ -29,6 +29,7 @@ Colección personal de guías de tecnología en español, organizadas por catego
 ### [Lenguajes y runtimes](lenguajes/README.md)
 - Fundamentos de C# y .NET (lenguaje, runtime, MSBuild y NuGet)
 - Características avanzadas del lenguaje (atributos y metaprogramación)
+- Características de JavaScript moderno (spread y propiedades abreviadas)
 
 ### [Bases de datos](bases-de-datos/README.md)
 - PostgreSQL
