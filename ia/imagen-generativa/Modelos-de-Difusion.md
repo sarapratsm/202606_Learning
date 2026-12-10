@@ -6,7 +6,7 @@ Un modelo de difusión es un generador de imágenes que no dibuja: **borra ruido
 
 ## ¿Por qué existe?
 
-El planteamiento intuitivo para generar una imagen es que la red produzca los píxeles de una vez: entra un texto, sale un PNG. Es lo que intentaron las GAN durante años, y funcionaba a medias. El problema es que acertar un millón de píxeles coherentes entre sí en una sola pasada es un salto enorme, y las redes que lo intentan son inestables de entrenar: colapsan hacia unas pocas imágenes que engañan bien al discriminador y dejan de explorar.
+El planteamiento intuitivo para generar una imagen es que la red produzca los píxeles de una vez: entra un texto, sale un PNG. Es lo que intentaron las [GAN](VAE-y-GAN.md) durante años, y funcionaba a medias. El problema es que acertar un millón de píxeles coherentes entre sí en una sola pasada es un salto enorme, y las redes que lo intentan son inestables de entrenar: colapsan hacia unas pocas imágenes que engañan bien al discriminador y dejan de explorar.
 
 La difusión cambia un problema imposible por muchos problemas fáciles. En lugar de pedirle a la red «dibuja una silla», se le pide cincuenta veces seguidas «esta imagen es una silla con un poco de ruido encima; ¿qué parte es ruido?». Cada pregunta es sencilla y la red la responde con un error pequeño. La suma de cincuenta correcciones pequeñas produce algo que ninguna corrección grande conseguía.
 

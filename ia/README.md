@@ -23,4 +23,4 @@ Cómo diseñar y gestionar todo lo que recibe un LLM en cada llamada: ventana de
 Cómo ejecutar modelos de lenguaje en tu propio equipo y usarlos desde código: instalar Ollama, llamar a su API REST (chat, opciones, esquema JSON), y elegir modelo según parámetros, cuantización y memoria; incluye la trampa del contexto que se recorta en silencio.
 
 ### [Imagen generativa](imagen-generativa/README.md)
-Cómo funciona un modelo de difusión (latente, denoising, VAE, semilla, guidance scale) y cómo imponerle una estructura concreta con ControlNet — el catálogo de preprocesadores, la calibración del peso y la ventana de control, y cómo apilar varios sin degradar el resultado.
+Las familias de modelos generativos (VAE, GAN, CVAE y difusión), cómo funciona un modelo de difusión como Stable Diffusion (latente, denoising, VAE, semilla, guidance scale) y cómo imponerle una estructura concreta con ControlNet — el catálogo de preprocesadores, la calibración del peso y la ventana de control, y cómo apilar varios sin degradar el resultado.

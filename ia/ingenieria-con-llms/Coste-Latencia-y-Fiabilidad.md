@@ -28,11 +28,13 @@ Dos precios distintos por millón de tokens, y **la salida cuesta unas cinco vec
 
 | Modelo | Entrada $/1M | Salida $/1M |
 |---|---|---|
-| Claude Opus 5 | 5,00 | 25,00 |
-| Claude Sonnet 5 | 3,00 | 15,00 |
-| Claude Haiku 4.5 | 1,00 | 5,00 |
+| Claude Opus 5.5 | 4,00 | 20,00 |
+| Claude Sonnet 5.5 | 2,00 | 10,00 |
+| Claude Haiku 5.5 | 0,10 | 0,50 |
 
-Esa asimetría es la primera cosa que hay que internalizar: **una respuesta larga pesa mucho más en la factura de lo que su tamaño sugiere.** Un *prompt* de 2.000 tokens que produce 500 de salida cuesta, en Opus, 10.000 + 12.500 = 22.500 unidades de precio: la salida, que es la cuarta parte del texto, es más de la mitad del coste.
+Precios de la API de Anthropic a noviembre de 2026 (Haiku 5.5, para *prompts* de hasta 100.000 tokens; por encima sube a 0,50/2,50). Cambian con cada generación de modelos: antes de presupuestar, consulta la [página de precios](https://platform.claude.com/docs/en/about-claude/pricing) vigente.
+
+Esa asimetría es la primera cosa que hay que internalizar: **una respuesta larga pesa mucho más en la factura de lo que su tamaño sugiere.** Un *prompt* de 2.000 tokens que produce 500 de salida cuesta, en Opus, 8.000 + 10.000 = 18.000 unidades de precio: la salida, que es la cuarta parte del texto, es más de la mitad del coste.
 
 ## Estimar antes de construir
 
@@ -40,9 +42,9 @@ La estimación se hace con dos números y una multiplicación, y hay que hacerla
 
 ```python
 PRECIO = {  # $ por millón de tokens (entrada, salida)
-    "claude-opus-5":   (5.00, 25.00),
-    "claude-sonnet-5": (3.00, 15.00),
-    "claude-haiku-4-5":(1.00,  5.00),
+    "claude-opus-5-5":   (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-haiku-5-5":  (0.10,  0.50),
 }
 
 def coste_mensual(modelo: str, tokens_entrada: int, tokens_salida: int,
@@ -52,20 +54,20 @@ def coste_mensual(modelo: str, tokens_entrada: int, tokens_salida: int,
     return por_peticion * peticiones_dia * 30
 
 # Asistente de soporte: prompt de sistema largo + historial
-print(coste_mensual("claude-opus-5",   tokens_entrada=8000, tokens_salida=400, peticiones_dia=2000))
-print(coste_mensual("claude-sonnet-5", tokens_entrada=8000, tokens_salida=400, peticiones_dia=2000))
-print(coste_mensual("claude-haiku-4-5",tokens_entrada=8000, tokens_salida=400, peticiones_dia=2000))
+print(coste_mensual("claude-opus-5-5",   tokens_entrada=8000, tokens_salida=400, peticiones_dia=2000))
+print(coste_mensual("claude-sonnet-5-5", tokens_entrada=8000, tokens_salida=400, peticiones_dia=2000))
+print(coste_mensual("claude-haiku-5-5",  tokens_entrada=8000, tokens_salida=400, peticiones_dia=2000))
 ```
 
 Salida:
 
 ```
-3000.0
-1800.0
-600.0
+2400.0
+1200.0
+60.0
 ```
 
-Tres mil dólares al mes frente a seiscientos, por el mismo tráfico. Ese cálculo, hecho al principio, es lo que convierte «qué modelo usamos» de una preferencia en una decisión de producto. Y para los tokens de entrada no adivines: cuéntalos con el endpoint de conteo sobre un *prompt* real (ver [Cómo piensa un LLM](Como-Piensa-un-LLM.md)).
+Dos mil cuatrocientos dólares al mes frente a sesenta, por el mismo tráfico. Ese cálculo, hecho al principio, es lo que convierte «qué modelo usamos» de una preferencia en una decisión de producto. Y para los tokens de entrada no adivines: cuéntalos con el endpoint de conteo sobre un *prompt* real (ver [Cómo piensa un LLM](Como-Piensa-un-LLM.md)).
 
 ## Medir lo que gastas de verdad
 
@@ -75,7 +77,7 @@ Cada respuesta trae cuatro números, y los cuatro importan:
 u = respuesta.usage
 print(u.input_tokens)               # entrada NO cacheada, a precio completo
 print(u.cache_creation_input_tokens)# escritos en caché, a ~1,25x
-print(u.cache_read_input_tokens)    # leídos de caché, a ~0,1x
+print(u.cache_read_input_tokens)    # leídos de caché, a ~0,05-0,1x según el modelo
 print(u.output_tokens)              # salida, al precio de salida
 ```
 
@@ -83,13 +85,13 @@ El error de contabilidad más común: **creer que `input_tokens` es el tamaño d
 
 ## Las cinco palancas, por orden de impacto
 
-### 1. Caché de *prompt* (hasta 90 % de ahorro en la parte estable)
+### 1. Caché de *prompt* (hasta 90-95 % de ahorro en la parte estable)
 
-Es, con diferencia, la de mejor relación esfuerzo/resultado. La parte estable del *prompt* se procesa una vez y las llamadas siguientes la leen a una décima parte del precio:
+Es, con diferencia, la de mejor relación esfuerzo/resultado. La parte estable del *prompt* se procesa una vez y las llamadas siguientes la leen a una fracción del precio (una vigésima parte en Opus 5.5 y Sonnet 5.5, una décima en otros modelos):
 
 ```python
 respuesta = client.messages.create(
-    model="claude-opus-5",
+    model="claude-opus-5-5",
     max_tokens=4096,
     system=[{
         "type": "text",
@@ -116,12 +118,12 @@ La segunda palanca es no usar el mismo modelo para todo. Con un clasificador bar
 
 ```python
 def atender(mensaje: str) -> str:
-    tipo = clasificar(mensaje, modelo="claude-haiku-4-5")   # ~0,1 ¢ por llamada
+    tipo = clasificar(mensaje, modelo="claude-haiku-5-5")   # ~0,005 ¢ por llamada
     if tipo in ("saludo", "agradecimiento", "fuera_de_alcance"):
         return RESPUESTAS_FIJAS[tipo]                       # 0 ¢: ni siquiera hay llamada
     if tipo == "consulta_simple":
-        return responder(mensaje, modelo="claude-sonnet-5")
-    return resolver_con_herramientas(mensaje, modelo="claude-opus-5")
+        return responder(mensaje, modelo="claude-sonnet-5-5")
+    return resolver_con_herramientas(mensaje, modelo="claude-opus-5-5")
 ```
 
 En un asistente de soporte real, la mayoría del tráfico cae en las dos primeras ramas. La reducción de coste suele ser de un orden de magnitud, y la calidad percibida sube porque las respuestas triviales son instantáneas.
@@ -252,11 +254,11 @@ Un fallo no debería tirar la funcionalidad. Los niveles, del mejor al peor resu
 ```python
 def responder(mensaje: str) -> str:
     try:
-        return llamar(modelo="claude-opus-5", mensaje=mensaje)
+        return llamar(modelo="claude-opus-5-5", mensaje=mensaje)
     except anthropic.RateLimitError:
         # 1. mismo trabajo, modelo alternativo (distinta cuota)
         try:
-            return llamar(modelo="claude-sonnet-5", mensaje=mensaje)
+            return llamar(modelo="claude-sonnet-5-5", mensaje=mensaje)
         except anthropic.APIError:
             pass
     except anthropic.APIStatusError as e:

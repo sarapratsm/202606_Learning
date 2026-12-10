@@ -36,6 +36,15 @@ Con el mecanismo entendido, tres fichas de trabajo. Se leen en orden porque cada
 | 4 | [Peso y ventana de control](Peso-y-Ventana-de-Control.md) | Los dos diales: cuánto manda la estructura y durante qué parte del proceso. Incluye los modos de prioridad y el protocolo de calibración con semilla fija y un dial cada vez. |
 | 5 | [Multi-ControlNet](Multi-ControlNet.md) | Apilar varios: cómo se suman los pesos, qué combinaciones funcionan, cuáles se pelean y por qué apilar de más degrada el resultado y duplica el coste. |
 
+### 4. Otras familias generativas
+
+Las ideas que la difusión heredó o dejó atrás. No hacen falta para usar ControlNet, pero explican de dónde sale el VAE que comprime el latente y qué significa «condicionar» un modelo. Se pueden leer en cualquier momento después de la ficha 1.
+
+| # | Archivo | Por qué leerlo aquí |
+|---|---|---|
+| 6 | [VAE y GAN](VAE-y-GAN.md) | Del autoencoder al VAE y su espacio latente ordenado, las GAN con su generador y su discriminador, y la comparación de ambas con la difusión. |
+| 7 | [CVAE](CVAE.md) | El VAE condicional: pedir qué clase de imagen generar y separar contenido y estilo. La forma más simple de condicionamiento, antes de prompts y ControlNet. |
+
 ---
 
 ## Las cuatro cosas que más tiempo hacen perder

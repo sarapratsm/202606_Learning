@@ -83,7 +83,7 @@ Colección personal de guías de tecnología en español, organizadas por catego
 - MCP en profundidad (protocolo, configuración en Claude, servidores propios, seguridad y conexión de Claude con Odoo)
 - Context engineering (diseño, optimización y gestión del contexto en prompts)
 - Ollama (modelos de lenguaje locales: instalación, API REST, elección de modelo y rendimiento)
-- Imagen generativa: modelos de difusión y control estructural con ControlNet (preprocesadores, pesos, ventanas de control y multi-ControlNet)
+- Imagen generativa: VAE, GAN y CVAE, modelos de difusión (Stable Diffusion) y control estructural con ControlNet (preprocesadores, pesos, ventanas de control y multi-ControlNet)
 
 ---
 
