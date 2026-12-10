@@ -2,92 +2,152 @@
 
 ## ¿Qué es?
 
-FluentValidation es una librería .NET para validar objetos —normalmente los datos de entrada de una petición— escribiendo las reglas con una sintaxis fluida y encadenable, en una clase separada del propio objeto que se valida.
+FluentValidation es una librería .NET para validar objetos —normalmente los datos de entrada de una petición— escribiendo las reglas con una sintaxis fluida y encadenable, en una clase separada del objeto que se valida.
 
 ## ¿Por qué existe?
 
-Validar "a mano" dentro de un controlador (una sucesión de `if (string.IsNullOrEmpty(...)) return BadRequest(...)`) crece sin control y mezcla el manejo de la petición con las reglas de qué es un dato válido. Poner atributos de validación directamente sobre la clase de entrada (`[Required]`, `[MaxLength]`) tampoco escala bien en cuanto una regla depende de otro campo, cambia según el contexto (crear frente a actualizar el mismo tipo de dato), o necesita consultar algo externo.
+Validar a mano dentro de un controlador (una sucesión de `if (string.IsNullOrEmpty(...)) return BadRequest(...)`) crece sin control y mezcla el manejo de la petición con las reglas de qué es un dato válido. Las anotaciones sobre la clase de entrada (`[Required]`, `[Range]`) son cómodas, pero no escalan en cuanto una regla depende de otro campo, cambia según el contexto (crear frente a actualizar) o necesita consultar algo externo.
 
-FluentValidation separa "qué forma tienen los datos" (la clase) de "qué reglas deben cumplir" (el validador), en una clase propia, testeable de forma aislada, con una sintaxis pensada para leerse casi como una frase en lugar de como una maraña de condicionales.
+FluentValidation separa «qué forma tienen los datos» (la clase) de «qué reglas deben cumplir» (el validador), en una clase propia que se prueba de forma aislada y se lee casi como una frase.
 
-> Si conoces las anotaciones de datos de .NET (`[Required]`, `[Range]`): FluentValidation resuelve el mismo problema, pero como código en vez de como atributos, lo que permite reglas condicionales, mensajes dinámicos y validar contra otros servicios.
+> Si vienes de WPF y usaste `IDataErrorInfo` o `INotifyDataErrorInfo` con las reglas dentro del `ViewModel`, FluentValidation es esa misma lógica sacada a una clase dedicada, y reutilizable desde la web, una consola o una prueba.
 
 ## ¿Cuándo y para qué se usa?
 
-Al validar el cuerpo de una petición antes de que llegue a la lógica de negocio: que un email tenga un formato válido antes de registrar un usuario, que la cantidad de un pedido sea mayor que cero, que la fecha de fin de una reserva sea posterior a la de inicio. Cualquier dato de entrada que pueda llegar mal formado desde fuera de la aplicación es candidato a tener su propio validador.
+Para validar los datos de entrada antes de que lleguen a la lógica de negocio. En el catálogo: que el nombre de un producto no esté vacío ni sea demasiado largo, que el precio sea positivo, que el precio de oferta sea menor que el normal, que la referencia no exista ya. Cualquier dato que llegue desde fuera de la aplicación es candidato a su propio validador.
 
-## Lo mínimo que necesitas saber
+Si las reglas son simples y de un solo campo, las anotaciones de datos bastan ([Validación con DataAnnotations](../asp-net-core/Validacion-con-DataAnnotations.md)). FluentValidation compensa cuando aparecen reglas condicionales, entre campos o asíncronas.
 
-**1. El validador es una clase separada del dato que valida**
+---
+
+## Instalación y primer validador
+
+```bash
+dotnet add package FluentValidation
+dotnet add package FluentValidation.DependencyInjectionExtensions
+```
+
+Un validador es una clase que hereda de `AbstractValidator<T>` y declara sus reglas en el constructor:
 
 ```csharp
-public class CrearPedidoCommand
-{
-    public int ClienteId { get; set; }
-    public List<int> ProductoIds { get; set; } = new();
-}
+public record CrearProductoDto(string Nombre, string Referencia, decimal Precio, decimal? PrecioOferta);
 
-public class CrearPedidoCommandValidator : AbstractValidator<CrearPedidoCommand>
+public class CrearProductoValidator : AbstractValidator<CrearProductoDto>
 {
-    public CrearPedidoCommandValidator()
+    public CrearProductoValidator()
     {
-        RuleFor(x => x.ClienteId).GreaterThan(0);
-        RuleFor(x => x.ProductoIds).NotEmpty().WithMessage("El pedido debe tener al menos un producto.");
+        RuleFor(x => x.Nombre)
+            .NotEmpty()
+            .MaximumLength(80);
+
+        RuleFor(x => x.Referencia)
+            .NotEmpty()
+            .Matches(@"^PRD-\d{4}$").WithMessage("La referencia debe tener el formato PRD-0000.");
+
+        RuleFor(x => x.Precio)
+            .GreaterThan(0);
     }
 }
 ```
 
-**2. Las reglas se encadenan de forma legible**
+Cada `RuleFor` elige una propiedad y encadena comprobaciones. `WithMessage` sustituye el mensaje por defecto, que FluentValidation ya trae traducido a varios idiomas según la cultura de la petición.
+
+## Reglas entre campos y condicionales
+
+Lo que las anotaciones no pueden expresar con comodidad:
 
 ```csharp
-RuleFor(x => x.Email)
-    .NotEmpty()
-    .EmailAddress()
-    .WithMessage("El email no tiene un formato válido.");
+RuleFor(x => x.PrecioOferta)
+    .LessThan(x => x.Precio).WithMessage("La oferta debe ser menor que el precio normal.")
+    .When(x => x.PrecioOferta is not null);
 ```
 
-**3. Reglas condicionales y dependientes de otros campos**
+Qué hace: solo si hay precio de oferta, comprueba que sea menor que el normal. `When` y `Unless` condicionan una regla; `DependentRules` encadena reglas que solo se evalúan si las anteriores pasan.
+
+## Ejecutar la validación y devolver los errores
+
+Se registran todos los validadores del proyecto en la [inyección de dependencias](Inyeccion-de-Dependencias.md):
 
 ```csharp
-RuleFor(x => x.FechaFin)
-    .GreaterThan(x => x.FechaInicio)
-    .WithMessage("La fecha de fin debe ser posterior a la de inicio.");
-
-RuleFor(x => x.Descuento)
-    .LessThanOrEqualTo(50)
-    .When(x => x.TipoCliente == "Estandar");
+builder.Services.AddValidatorsFromAssemblyContaining<CrearProductoValidator>();
 ```
 
-**4. Ejecutar la validación y recoger los errores**
+Y se pide el validador donde se recibe la petición. En una Minimal API:
 
 ```csharp
-var resultado = await validator.ValidateAsync(comando);
-if (!resultado.IsValid)
-    return BadRequest(resultado.Errors.Select(e => e.ErrorMessage));
+app.MapPost("/api/productos", async (CrearProductoDto entrada,
+                                      IValidator<CrearProductoDto> validador,
+                                      IProductoRepository repositorio) =>
+{
+    var resultado = await validador.ValidateAsync(entrada);
+    if (!resultado.IsValid)
+        return Results.ValidationProblem(resultado.ToDictionary());
+
+    var creado = repositorio.Crear(entrada.Nombre, entrada.Precio);
+    return Results.Created($"/api/productos/{creado.Id}", creado);
+});
 ```
 
-**5. Registrar los validadores para que se resuelvan por inyección de dependencias**
+Con un precio de oferta mayor que el normal, la respuesta es un `400` en el formato estándar *Problem Details*, igual que el de la validación automática de ASP.NET Core:
+
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": { "PrecioOferta": ["La oferta debe ser menor que el precio normal."] }
+}
+```
+
+`resultado.ToDictionary()` agrupa los errores por propiedad, que es justo lo que espera `ValidationProblem`.
+
+## Reglas asíncronas
+
+Cuando la regla necesita consultar algo externo, como que la referencia no exista ya, se usa `MustAsync`:
 
 ```csharp
-builder.Services.AddValidatorsFromAssemblyContaining<CrearPedidoCommandValidator>();
+public CrearProductoValidator(IProductoRepository repositorio)
+{
+    RuleFor(x => x.Referencia)
+        .MustAsync(async (referencia, cancelacion) => !await repositorio.ExisteReferenciaAsync(referencia, cancelacion))
+        .WithMessage("Ya existe un producto con esa referencia.");
+}
 ```
 
-Con el validador registrado, un controlador puede pedirlo por constructor (`IValidator<CrearPedidoCommand>`) y ejecutarlo explícitamente antes de continuar, en vez de escribir a mano la validación campo a campo.
+Las reglas asíncronas solo se ejecutan con `ValidateAsync`; con `Validate` lanzan una excepción.
 
-## Lo que NO hace
+## Probar un validador
 
-- **No valida reglas de negocio que dependen de estado ya guardado sin cuidado** — comprobar que un email no está registrado es posible con reglas asíncronas contra la base de datos, pero cargar el validador de demasiada lógica de negocio difumina la frontera con el caso de uso que hay detrás.
-- **No sustituye al modelo de dominio** — que un pedido no pueda confirmarse sin líneas es una regla que también debe protegerse dentro de la entidad, no solo en el validador de entrada: el validador protege la frontera, el dominio protege sus propias invariantes siempre, se llame desde donde se llame.
-- **No decide el código de estado HTTP** — solo produce una lista de errores; traducirla a un `400 Bad Request` u otro formato de respuesta sigue siendo responsabilidad de quien recibe la petición.
+Al ser una clase normal, se prueba sin levantar la web. La librería trae utilidades para ello:
 
-## Buenas prácticas avanzadas
+```csharp
+var validador = new CrearProductoValidator();
 
-- **Un validador por comando, no uno genérico reutilizado con condicionales** — `CrearPedidoCommand` y `ActualizarPedidoCommand` casi siempre tienen reglas distintas aunque compartan campos parecidos; validadores pequeños y separados son más fáciles de leer y de testear que uno grande lleno de ramas según el caso.
-- **Ejecuta la validación en el borde de la aplicación, no dentro del caso de uso** — validar la forma del dato de entrada es responsabilidad de quien recibe la petición (típicamente el controlador), antes de llegar a la lógica de negocio; si el caso de uso también depende de que alguien lo haya validado antes, deja de poder invocarse con confianza desde otro sitio (un test, un job en segundo plano) sin repetir esa validación.
-- **Cuidado con encadenar varias reglas asíncronas sin necesidad** — `MustAsync` para comprobar algo contra base de datos es cómodo, pero acumular varias reglas asíncronas en el mismo validador puede disparar varias consultas por cada petición; agrúpalas o reutiliza el resultado si más de una regla necesita el mismo dato.
-- **No dependas del paquete de integración obsoleto para ASP.NET Core** — el paquete `FluentValidation.AspNetCore`, que antes ejecutaba la validación automáticamente sobre el *model binding*, está marcado como obsoleto por el propio proyecto; la forma recomendada hoy es resolver el validador explícitamente (por inyección de dependencias) y ejecutarlo a mano en el controlador o en un filtro propio, en vez de depender de ese "enganche" automático que ya no se mantiene.
-- **Testea el validador de forma aislada, sin levantar el framework web** — al ser una clase normal (`new CrearPedidoCommandValidator()`), se puede testear pasándole un objeto de entrada y comprobando `resultado.IsValid`, sin necesidad de montar toda la petición HTTP con un `WebApplicationFactory`.
+var resultado = validador.TestValidate(new CrearProductoDto("Teclado", "PRD-0001", 50m, 60m));
+
+resultado.ShouldHaveValidationErrorFor(x => x.PrecioOferta);
+resultado.ShouldNotHaveValidationErrorFor(x => x.Nombre);
+```
 
 ---
 
-*En resumen: FluentValidation saca las reglas de validación del controlador y las lleva a una clase propia, legible y testeable, separada del dato que valida — sin depender de enganches automáticos ya obsoletos.*
+## Errores frecuentes
+
+- **`No service for type 'IValidator<CrearProductoDto>'`**: falta `AddValidatorsFromAssemblyContaining`, o el validador está en otro ensamblado distinto del indicado.
+- **`Validator contains asynchronous rules but was invoked synchronously`**: se llamó a `Validate` con reglas `MustAsync`. Usa `ValidateAsync`.
+- **La validación «no se ejecuta» en un controlador**: FluentValidation no se engancha solo al enlace de datos (ver abajo); hay que llamarla.
+
+## Buenas prácticas avanzadas
+
+- **Un validador por operación, no uno genérico con condicionales.** Crear y actualizar un producto casi siempre tienen reglas distintas aunque compartan campos (al actualizar, la referencia existe y debe existir). Validadores pequeños y separados se leen y se prueban mejor que uno grande lleno de ramas.
+- **Valida en el borde de la aplicación, y protege las invariantes también dentro.** El validador comprueba la forma de lo que llega; las reglas que hacen válido un producto (precio positivo) deben protegerse además en el propio modelo de dominio, porque el caso de uso puede llamarse desde otro sitio (una importación, una tarea programada) que no pase por el validador.
+- **Cuidado con acumular reglas asíncronas.** Cada `MustAsync` contra la base de datos es una consulta por petición. Si varias reglas necesitan el mismo dato, cárgalo una vez o agrúpalas en una sola regla.
+- **No dependas del paquete `FluentValidation.AspNetCore`.** El enganche automático al *model binding* que ofrecía está marcado como obsoleto por el propio proyecto. Lo recomendado es resolver el validador por inyección de dependencias y ejecutarlo explícitamente, o envolverlo en un filtro de *endpoint* propio.
+
+## Documentación oficial
+
+- [Documentación de FluentValidation](https://docs.fluentvalidation.net/) — validadores integrados, reglas condicionales y asíncronas, mensajes personalizados y la sección de pruebas. La página «ASP.NET Core» explica por qué se abandonó la validación automática y qué hacer en su lugar.
+- [Repositorio de FluentValidation](https://github.com/FluentValidation/FluentValidation) — el código y el historial de cambios entre versiones mayores, útil al actualizar.
+
+---
+
+*En resumen: FluentValidation saca las reglas de validación del controlador a una clase propia, legible y probable por separado, capaz de expresar reglas entre campos, condicionales y asíncronas que las anotaciones no alcanzan.*

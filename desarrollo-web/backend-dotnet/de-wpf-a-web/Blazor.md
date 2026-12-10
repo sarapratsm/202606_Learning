@@ -2,123 +2,167 @@
 
 ## ¿Qué es?
 
-Blazor es la tecnología de ASP.NET Core que te permite construir interfaces web
-interactivas escribiendo **C# en lugar de JavaScript**. La UI se organiza en
-**componentes** que combinan marcado (HTML) y lógica en C#, con enlace de datos
-(*data binding*) parecido al de WPF.
+Blazor es la tecnología de ASP.NET Core para construir interfaces web interactivas escribiendo **C# en lugar de JavaScript**. La interfaz se organiza en **componentes** que combinan marcado HTML y lógica en C#, con enlace de datos (*data binding*) y eventos muy parecidos a los de WPF.
 
 ## ¿Por qué existe?
 
-Es el puente más directo entre WPF y la web. En WPF tenías componentes (controles y
-`UserControl`), enlace de datos bidireccional y manejadores de eventos en C#. Blazor te
-da exactamente eso, pero para el navegador: componentes reutilizables, binding y eventos,
-todo en C#, sin tener que aprender JavaScript ni un framework de frontend para empezar a
-ser productiva.
+Es el puente más directo entre WPF y la web. En WPF había componentes (controles y `UserControl`), enlace de datos bidireccional y manejadores de eventos en C#. Blazor da exactamente eso en el navegador: componentes reutilizables, *binding* y eventos, todo en C#, sin tener que aprender JavaScript ni un framework de *frontend* para empezar a ser productivo.
 
-> Si vienes de WPF, Blazor es lo más parecido a casa: un componente `.razor` es como un
-> `UserControl` (marcado + código), `@bind` es tu binding bidireccional y `@onclick`
-> es tu manejador de evento. La diferencia es que el resultado se dibuja en un navegador.
+> Si vienes de WPF, Blazor es lo más parecido a casa: un componente `.razor` es como un `UserControl` (marcado y código), `@bind` es el *binding* bidireccional y `@onclick` es el manejador del evento. La diferencia es que el resultado se dibuja en un navegador.
 
 ## ¿Cuándo y para qué se usa?
 
-Cuando quieres una interfaz web rica e interactiva sin salir del ecosistema .NET: paneles
-internos, formularios complejos, dashboards, herramientas de gestión. Por ejemplo, un
-formulario de alta de pedido que valida y actualiza totales al instante mientras la
-usuaria escribe —algo que en una web clásica exigiría JavaScript— en Blazor lo escribes
-en C#.
+Cuando se quiere una interfaz rica e interactiva sin salir del ecosistema .NET: paneles internos, formularios complejos, cuadros de mando, herramientas de gestión. En el catálogo de productos, un formulario que recalcula el precio con IVA mientras se escribe, o una lista que se filtra al instante, se escriben en C# en lugar de JavaScript.
 
-**Dos modos de ejecución** (la decisión clave al empezar):
+Para sitios muy públicos que dependen del posicionamiento en buscadores, o cuando el equipo ya trabaja con React, suele encajar mejor [Razor Pages](Razor-Pages-y-MVC.md) o un *frontend* aparte con [Web API](Web-API-y-REST.md).
 
-- **Blazor Server**: el C# corre en el servidor y la pantalla se actualiza por una
-  conexión en tiempo real. Arranca rápido y es ligero para el navegador, pero necesita
-  conexión constante con el servidor.
-- **Blazor WebAssembly (WASM)**: tu C# se descarga y corre **dentro del navegador**
-  gracias a WebAssembly. Funciona como una app de escritorio cargada en la web e incluso
-  sin conexión, a costa de una descarga inicial mayor.
+---
 
-## Lo mínimo que necesitas saber
+## Un componente: marcado, código y eventos
 
-**1. Un componente mezcla marcado y C# en un archivo `.razor`**
+Un componente vive en un fichero `.razor` con el marcado arriba y el código en un bloque `@code`:
 
 ```razor
+@* Components/Pages/Contador.razor *@
+@page "/contador"
+@rendermode InteractiveServer
+
 <h3>Contador</h3>
 <p>Llevas @cuenta clics</p>
 <button @onclick="Incrementar">Súmame uno</button>
 
 @code {
     private int cuenta = 0;
-    private void Incrementar() => cuenta++; // la UI se actualiza sola
+    private void Incrementar() => cuenta++;
 }
 ```
 
-> Fíjate: `@onclick="Incrementar"` es el equivalente directo a enganchar el `Click` de un
-> `Button` a un método en WPF.
+Qué hace: `@page` le da una ruta, `@onclick` engancha el botón a un método (el `Click` de WPF) y, tras ejecutarse el manejador, Blazor vuelve a pintar el componente y la pantalla muestra el nuevo valor. No hay que notificar el cambio: el equivalente a `INotifyPropertyChanged` lo hace el framework después de cada evento.
 
-**2. El enlace de datos bidireccional se hace con `@bind`**
+## Enlace de datos con `@bind`
 
-Igual que el `{Binding ... Mode=TwoWay}` de XAML, `@bind` mantiene sincronizados el campo
-y lo que se ve en pantalla:
+Igual que `{Binding ... Mode=TwoWay}` en XAML, `@bind` mantiene sincronizados un campo y lo que se ve en pantalla. Un formulario del catálogo que muestra el precio con IVA mientras se escribe:
 
 ```razor
-<input @bind="nombre" />
-<p>Hola, @nombre</p>
+<label>Precio sin IVA <input type="number" @bind="precio" @bind:event="oninput" /></label>
+<p>Con IVA (21 %): @((precio * 1.21m).ToString("C"))</p>
 
 @code {
-    private string nombre = "";
+    private decimal precio;
 }
 ```
 
-**3. Los componentes se anidan y reciben datos por parámetros**
+Por defecto, `@bind` actualiza el campo al salir del `<input>` (evento `onchange`); `@bind:event="oninput"` lo hace con cada pulsación, como `UpdateSourceTrigger=PropertyChanged`.
 
-Como anidabas `UserControl`s en WPF, aquí anidas componentes y les pasas datos con
-parámetros:
+Para formularios completos, Blazor trae `<EditForm>` con validación por anotaciones, el equivalente a la validación con `IDataErrorInfo`:
 
 ```razor
-<TarjetaProducto Producto="miProducto" />
+<EditForm Model="entrada" OnValidSubmit="Guardar" FormName="nuevo-producto">
+    <DataAnnotationsValidator />
+    <InputText @bind-Value="entrada.Nombre" />
+    <ValidationMessage For="() => entrada.Nombre" />
+    <InputNumber @bind-Value="entrada.Precio" />
+    <ValidationMessage For="() => entrada.Precio" />
+    <button type="submit">Guardar</button>
+</EditForm>
 ```
+
+## Componentes anidados con parámetros
+
+Como se anidaban `UserControl` en WPF, aquí se anidan componentes y se les pasan datos con **parámetros**:
 
 ```razor
 @* TarjetaProducto.razor *@
-<div class="tarjeta">@Producto.Nombre — @Producto.Precio €</div>
+<article class="tarjeta-producto">
+    <h4>@Producto.Nombre</h4>
+    <p>@Producto.Precio.ToString("C")</p>
+    <button @onclick="() => AlAnadir.InvokeAsync(Producto)">Añadir</button>
+</article>
 
 @code {
-    [Parameter] public Producto Producto { get; set; } = default!;
+    [Parameter, EditorRequired] public Producto Producto { get; set; } = default!;
+    [Parameter] public EventCallback<Producto> AlAnadir { get; set; }
 }
 ```
-
-**4. Usa la misma inyección de dependencias que el resto de ASP.NET Core**
-
-Pides tus servicios con `@inject` y los usas como en cualquier clase:
 
 ```razor
-@inject IProductoRepository Repo
-
-@code {
-    private List<Producto> productos = new();
-    protected override async Task OnInitializedAsync()
-        => productos = await Repo.ObtenerTodosAsync(); // como un Loaded async
+@foreach (var producto in productos)
+{
+    <TarjetaProducto @key="producto.Id" Producto="producto" AlAnadir="AnadirAlCarrito" />
 }
 ```
 
-**5. Sigue siendo web por debajo**
+`[Parameter]` es el equivalente a una *dependency property*: lo que el componente padre le pasa. `EventCallback` es el evento que el hijo lanza hacia el padre, como un evento enrutado que sube.
 
-Aunque programes en C#, lo que se dibuja es HTML y CSS, y por debajo hay HTTP. Conocer
-los fundamentos web ([HTML/CSS](HTML-y-CSS.md), [HTTP](HTTP.md)) te ayudará cuando algo
-no encaje, aunque no escribas JavaScript a diario.
+## Servicios y ciclo de vida
 
-## Lo que NO hace
+Los componentes piden servicios con `@inject`, usando la misma [inyección de dependencias](Inyeccion-de-Dependencias.md) que el resto de ASP.NET Core, y cargan datos en sus métodos de ciclo de vida:
 
-- **No elimina la web** — sigues necesitando entender HTML, CSS y el modelo cliente-servidor por debajo.
-- **No es siempre la mejor opción** — para sitios muy públicos o SEO-críticos, a veces conviene HTML renderizado en servidor o un framework JS.
-- **Blazor Server no funciona sin conexión** — depende de una conexión viva con el servidor; si la quieres offline, ese es el caso de WebAssembly.
+```razor
+@page "/productos"
+@inject IProductoRepository Repositorio
 
-## Buenas prácticas avanzadas
+@if (productos is null)
+{
+    <p>Cargando...</p>
+}
+else
+{
+    <ul>@foreach (var p in productos) { <li>@p.Nombre</li> }</ul>
+}
 
-- **Usa `@key` cuando pintes listas que cambian** — al renderizar una lista con `@foreach`, Blazor reutiliza los componentes por posición: si insertas o reordenas elementos, el estado interno de un componente puede acabar "pegado" al producto equivocado (el clásico input que conserva el texto de otra fila). Añadir `<TarjetaProducto @key="producto.Id" ... />` le dice a Blazor qué componente corresponde a qué dato, como hacía el contenedor de items de WPF con sus `DataTemplate`.
-- **Cuenta con que `OnInitializedAsync` puede ejecutarse dos veces** — con el *prerendering* activado (el modo por defecto en las plantillas modernas), el componente se renderiza primero en el servidor para enviar HTML rápido y luego otra vez al volverse interactivo: tu carga de datos se dispara dos veces. Si eso duele (llamadas caras, efectos secundarios), cachea el resultado entre ambos renders con `PersistentComponentState` o desactiva el prerender para ese componente.
-- **Desde un hilo de fondo, la UI se toca con `InvokeAsync`** — los eventos de UI (`@onclick`, `@bind`) ya re-renderizan solos, pero si el cambio viene de un `Timer`, un evento de SignalR o cualquier hilo externo, hay que envolverlo: `await InvokeAsync(StateHasChanged)`. Es el equivalente exacto al `Dispatcher.Invoke` de WPF, y olvidarlo produce el mismo síntoma: la pantalla no se entera del cambio (o Blazor lanza una excepción de hilo).
-- **Los componentes también tienen fugas: implementa `IDisposable`** — un componente que se suscribe a un evento de un servicio singleton o arranca un `Timer` y no se desuscribe queda retenido en memoria aunque la usuaria navegue a otra página. En Blazor Server, multiplicado por cada circuito abierto, tumba el servidor con el tiempo. Es la misma fuga por eventos de WPF, con el agravante de que ahora hay miles de "ventanas" a la vez: `@implements IDisposable` y limpia en `Dispose`.
+@code {
+    private IReadOnlyList<Producto>? productos;
+
+    protected override async Task OnInitializedAsync()
+        => productos = await Repositorio.ObtenerTodosAsync();   // como un Loaded asíncrono
+}
+```
+
+| Método | Cuándo se ejecuta | Equivalente en WPF |
+|---|---|---|
+| `OnInitialized(Async)` | Al crear el componente | Constructor + `Loaded` |
+| `OnParametersSet(Async)` | Cada vez que el padre cambia los parámetros | Cambio de una *dependency property* |
+| `OnAfterRender(Async)` | Después de pintar (para interactuar con JavaScript) | `ContentRendered` |
+| `Dispose` | Al quitar el componente | `Unloaded` |
+
+## Modos de renderizado: dónde se ejecuta tu C#
+
+Es la decisión clave al empezar. Desde .NET 8, una aplicación Blazor puede elegir el modo **por componente** con `@rendermode`:
+
+| Modo | Dónde corre el C# | Ventajas | Inconvenientes |
+|---|---|---|---|
+| **Estático (SSR)** | En el servidor, una vez por petición | HTML rápido, sin conexión persistente | Sin interactividad (solo formularios y enlaces) |
+| **InteractiveServer** | En el servidor; la pantalla se actualiza por una conexión SignalR | Arranque rápido, acceso directo a la base de datos | Necesita conexión constante; memoria del servidor por cada persona conectada |
+| **InteractiveWebAssembly** | Dentro del navegador (.NET compilado a WebAssembly) | Funciona sin servidor tras la carga, escala mejor | Descarga inicial de varios MB; los datos se piden por una API |
+| **InteractiveAuto** | Server al principio, WebAssembly cuando ya se descargó | Lo mejor de ambos para la primera visita | Dos modos que mantener y probar |
+
+Para una herramienta interna con pocas personas conectadas, `InteractiveServer` es el más sencillo. En los otros modos, el componente que corre en el navegador no puede tocar la base de datos: necesita una [Web API](Web-API-y-REST.md).
 
 ---
 
-*En resumen: Blazor te deja construir interfaces web interactivas con componentes, binding y eventos en C# —el puente más natural desde WPF— evitando tener que aprender JavaScript para empezar.*
+## Errores frecuentes
+
+- **El botón no hace nada**: el componente no tiene modo interactivo (`@rendermode`) y se renderiza como HTML estático.
+- **La pantalla no se actualiza tras un cambio que viene de un `Timer` o de otro hilo**: falta `await InvokeAsync(StateHasChanged)` (ver abajo).
+- **`OnInitializedAsync` carga los datos dos veces**: el prerenderizado ejecuta el componente en el servidor y otra vez al volverse interactivo.
+
+## Buenas prácticas avanzadas
+
+- **Usa `@key` al pintar listas que cambian.** Blazor reutiliza los componentes de una lista por posición: si se inserta o reordena un elemento, el estado interno de una tarjeta puede quedar «pegado» al producto equivocado (el clásico campo que conserva el texto de otra fila). `@key="producto.Id"` le dice qué componente corresponde a qué dato.
+- **Cuenta con que `OnInitializedAsync` puede ejecutarse dos veces.** Con el prerenderizado activo, el componente se pinta primero en el servidor para enviar HTML rápido y luego otra vez al volverse interactivo. Si la carga es cara o tiene efectos, conserva el resultado entre los dos con `PersistentComponentState` o desactiva el prerenderizado en ese componente.
+- **Desde un hilo de fondo, la interfaz se toca con `InvokeAsync`.** Los eventos de la interfaz ya repintan solos, pero si el cambio llega de un `Timer`, de SignalR o de otro hilo, hay que envolverlo: `await InvokeAsync(StateHasChanged)`. Es el `Dispatcher.Invoke` de WPF, y olvidarlo produce el mismo síntoma.
+- **Los componentes también tienen fugas: implementa `IDisposable`.** Un componente que se suscribe a un evento de un servicio singleton o arranca un `Timer` y no lo libera queda retenido en memoria aunque se navegue a otra página. En `InteractiveServer`, multiplicado por cada persona conectada, acaba tumbando el servidor. Es la fuga por eventos de WPF con miles de ventanas a la vez.
+
+## Documentación oficial
+
+- [Microsoft Learn: Blazor en ASP.NET Core](https://learn.microsoft.com/aspnet/core/blazor/) — componentes, enlace de datos, formularios y ciclo de vida. La página de [modos de renderizado](https://learn.microsoft.com/aspnet/core/blazor/components/render-modes) es la que más conviene leer antes de crear el proyecto.
+- [Tutorial: compilar la primera aplicación Blazor](https://dotnet.microsoft.com/learn/aspnet/blazor-tutorial/intro) — de la instalación a una lista de tareas funcional en una hora.
+
+## Recursos didácticos
+
+- [Blazor University](https://blazor-university.com/) — guía gratuita que recorre componentes, enlace de datos y ciclo de vida con ejemplos pequeños. Útil como segunda explicación de lo que la documentación oficial cuenta más escueto.
+
+---
+
+*En resumen: Blazor permite construir interfaces web interactivas con componentes, binding y eventos en C# —el puente más natural desde WPF—, y la decisión que más pesa es el modo de renderizado: dónde se ejecuta ese C#.*

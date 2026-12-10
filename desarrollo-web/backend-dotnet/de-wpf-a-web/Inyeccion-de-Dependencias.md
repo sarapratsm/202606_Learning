@@ -2,100 +2,121 @@
 
 ## ¿Qué es?
 
-La inyección de dependencias (DI, por sus siglas en inglés) es una forma de organizar el
-código en la que una clase **no crea** los objetos que necesita, sino que se los pasan
-desde fuera (normalmente por el constructor). En ASP.NET Core hay un sistema de DI
-integrado que se encarga de fabricar y entregar esos objetos por ti.
+La inyección de dependencias (DI, por sus siglas en inglés) es una forma de organizar el código en la que una clase **no crea** los objetos que necesita, sino que se los pasan desde fuera, normalmente por el constructor. ASP.NET Core trae un contenedor de DI integrado que fabrica y entrega esos objetos por ti.
 
 ## ¿Por qué existe?
 
-En WPF era muy común que un `ViewModel` creara directamente sus dependencias
-(`var repo = new ProductoRepository();`) o tirara de un *singleton* global. Eso ata las
-clases entre sí: cambiar una implementación o testear de forma aislada se vuelve difícil.
+En WPF era habitual que un `ViewModel` creara sus dependencias (`var repositorio = new ProductoRepositorio();`) o tirara de un *singleton* global. Eso ata las clases entre sí: cambiar una implementación o probar una clase de forma aislada se vuelve difícil, porque arrastra consigo todo lo que crea.
 
-La DI le da la vuelta: tu clase declara *qué* necesita (una interfaz), y otro se encarga
-de *darle* la implementación concreta. ASP.NET Core lleva este patrón integrado de serie
-porque encaja de forma natural con su ciclo de vida de peticiones.
+La DI le da la vuelta: la clase declara **qué** necesita (una interfaz) y otro se encarga de **dárselo** (una implementación concreta). En la web hay además un motivo práctico: el framework necesita controlar cuánto vive cada objeto, porque hay muchas peticiones a la vez y no todos los objetos pueden compartirse entre ellas.
 
-> Si en WPF usaste un contenedor de IoC (como los que traen Prism o el toolkit de MVVM),
-> esto te resultará familiar: ASP.NET Core trae uno equivalente ya montado, sin instalar nada.
+> Si en WPF usaste un contenedor de IoC (como los que traen Prism o el CommunityToolkit.Mvvm con `Microsoft.Extensions.DependencyInjection`), esto te resultará familiar: ASP.NET Core trae el mismo contenedor ya montado.
 
 ## ¿Cuándo y para qué se usa?
 
-Se usa para todo lo que sea una "dependencia con lógica": repositorios, servicios de
-negocio, clientes de APIs externas, el acceso a la base de datos... Por ejemplo, en una
-tienda online, un controlador que muestra productos no crea su repositorio: lo recibe ya
-listo. Así puedes cambiar de base de datos, o usar un repositorio falso en los tests, sin
-tocar el controlador.
+Para todo lo que sea una «dependencia con lógica»: repositorios, servicios de negocio, clientes de API externas, el acceso a la base de datos. En el catálogo de esta colección, la página que lista productos no crea su repositorio: lo recibe ya listo. Así se puede cambiar el repositorio en memoria por uno con base de datos, o por uno falso en las pruebas, sin tocar la página.
 
-## Lo mínimo que necesitas saber
+---
 
-**1. Registras las dependencias al arrancar**
+## Registrar y pedir
 
-En `Program.cs` le dices al contenedor: "cuando alguien pida esta interfaz, dale esta
-implementación".
+El funcionamiento tiene dos mitades. Primero, en `Program.cs` y antes de `builder.Build()`, se **registra** qué implementación corresponde a cada interfaz:
 
 ```csharp
-builder.Services.AddScoped<IProductoRepository, ProductoRepository>();
-builder.Services.AddScoped<IPedidoService, PedidoService>();
+builder.Services.AddSingleton<IProductoRepository, ProductoRepositorioMemoria>();
 ```
 
-**2. Las pides por el constructor; el framework las inyecta**
-
-No haces `new`: declaras lo que necesitas como parámetro del constructor y ASP.NET Core
-te lo entrega ya construido.
+Después, cualquier clase que el framework construya (páginas, controladores, otros servicios) **pide** lo que necesita en el constructor:
 
 ```csharp
-public class PedidoService : IPedidoService
+public class IndexModel(IProductoRepository repositorio) : PageModel
 {
-    private readonly IProductoRepository _productos;
+    public IReadOnlyList<Producto> Productos { get; private set; } = [];
 
-    public PedidoService(IProductoRepository productos)
-    {
-        _productos = productos; // te llega ya creado, no haces new
-    }
+    public void OnGet() => Productos = repositorio.ObtenerTodos();
 }
 ```
 
-**3. Cada dependencia tiene un tiempo de vida**
+Qué pasa cuando llega una petición a la lista de productos: ASP.NET Core necesita crear un `IndexModel`, ve que su constructor pide un `IProductoRepository`, busca en el registro qué implementación corresponde (`ProductoRepositorioMemoria`) y se la pasa. La página nunca hace `new` ni sabe qué clase concreta recibe.
 
-Eliges cuánto debe vivir cada objeto. Esta es una decisión importante en web, donde hay
-muchas peticiones a la vez:
+El ejemplo usa un **constructor primario** de C# 12 (los parámetros junto al nombre de la clase), que es la forma habitual en código nuevo. Equivale al constructor clásico que guarda el parámetro en un campo `private readonly`.
 
-```text
-AddSingleton  → una sola instancia para toda la aplicación (cuidado: la comparten todos los clientes)
-AddScoped     → una instancia por petición HTTP (lo más habitual para repositorios y servicios)
-AddTransient  → una instancia nueva cada vez que se pide
+## Los tres tiempos de vida
+
+Al registrar se elige cuánto vive cada objeto. Es la decisión más importante de la DI en web:
+
+| Registro | Cuántas instancias | Uso típico en el catálogo |
+|---|---|---|
+| `AddSingleton` | Una para toda la aplicación, compartida por todas las peticiones | El repositorio en memoria (los datos tienen que sobrevivir entre peticiones), una caché |
+| `AddScoped` | Una por petición HTTP | El `DbContext` de Entity Framework, un servicio de pedidos |
+| `AddTransient` | Una nueva cada vez que alguien la pide | Utilidades ligeras y sin estado |
+
+`Scoped` es la opción por defecto para servicios con estado de trabajo: cada petición recibe los suyos y no se mezclan datos entre personas. `Singleton` exige que la clase aguante accesos simultáneos (por eso el repositorio en memoria de la [hoja de ruta](Hoja-de-ruta-primera-web.md) usa `lock`): en WPF había una sola persona delante de la pantalla; aquí hay muchas peticiones a la vez sobre la misma instancia.
+
+## Programar contra interfaces
+
+La DI rinde de verdad cuando se depende de interfaces y no de clases concretas. Pasar del repositorio en memoria a uno con base de datos es cambiar **una línea** del registro:
+
+```csharp
+// Antes
+builder.Services.AddSingleton<IProductoRepository, ProductoRepositorioMemoria>();
+
+// Después
+builder.Services.AddDbContext<CatalogoDbContext>(o => o.UseSqlite("Data Source=catalogo.db"));
+builder.Services.AddScoped<IProductoRepository, ProductoRepositorioEf>();
 ```
 
-> `Scoped` es la opción típica: cada petición de cada cliente recibe sus propios objetos,
-> evitando que se mezclen datos entre usuarias.
+Las páginas no cambian. Y en las pruebas se puede pasar a mano una implementación falsa, sin arrancar nada:
 
-**4. Encaja con programar contra interfaces**
+```csharp
+var pagina = new IndexModel(new ProductoRepositorioFalso([new(1, "Teclado", 79.90m)]));
+pagina.OnGet();
+Assert.Single(pagina.Productos);
+```
 
-La DI brilla cuando dependes de interfaces (`IProductoRepository`) en vez de clases
-concretas. Así puedes intercambiar la implementación —real, en memoria, falsa para
-tests— sin tocar el código que la usa. Es la base de una [arquitectura limpia](../../../arquitectura-de-software/clean-architecture/README.md).
+Es la base de una [arquitectura limpia](../../../arquitectura-de-software/clean-architecture/README.md), donde las capas internas definen interfaces y la infraestructura las implementa.
 
-## Lo que NO hace
+## Servicios que ya vienen registrados
 
-- **No adivina qué implementación quieres** — si no registras una interfaz, te dará un error al pedirla.
-- **No gestiona estado de usuaria** — sirve dependencias, no guarda quién está conectado.
-- **No sustituye al diseño** — inyectar bien depende de que hayas separado responsabilidades en interfaces.
+El contenedor no solo tiene tus servicios. El framework registra los suyos y se pueden pedir igual:
+
+| Servicio | Para qué |
+|---|---|
+| `ILogger<T>` | Escribir en el registro de eventos |
+| `IConfiguration` | Leer la configuración |
+| `IOptions<T>` | Configuración con tipos ([patrón Options](../../../lenguajes/csharp-dotnet/Microsoft-Extensions-Options.md)) |
+| `IHttpClientFactory` | Crear `HttpClient` bien gestionados (con `AddHttpClient()`) |
+| `IWebHostEnvironment` | Saber el entorno y las rutas de la aplicación |
+
+---
+
+## Errores frecuentes
+
+- **`Unable to resolve service for type 'IProductoRepository' while attempting to activate 'IndexModel'`**: la interfaz no está registrada, o está registrada en otro proyecto que no se ejecuta en el arranque.
+- **`Cannot consume scoped service 'CatalogoDbContext' from singleton 'ProductoCache'`**: un singleton pide algo scoped (la «dependencia cautiva» de abajo). En desarrollo el contenedor lo detecta al arrancar.
+- **Datos que «aparecen» en la sesión de otra persona**: un servicio con estado de una persona registrado como `Singleton`.
 
 ## Buenas prácticas avanzadas
 
-- **Vigila la "dependencia cautiva": un singleton no debe recibir un scoped** — si un servicio `Singleton` recibe en su constructor algo registrado como `Scoped` (un `DbContext`, por ejemplo), esa instancia queda atrapada para siempre dentro del singleton y se comparte entre todas las peticiones: datos mezclados entre usuarias y errores de concurrencia intermitentes. En el entorno `Development`, el contenedor valida esto y explota al arrancar (`ValidateScopes`); si ves ese error, no lo "arregles" cambiando el tiempo de vida al azar: entiende quién debe vivir cuánto.
-- **Fuera de una petición HTTP no hay *scope*: créalo tú** — en un `BackgroundService` o un trabajo programado no existe la petición que normalmente delimita los `Scoped`. Inyecta `IServiceScopeFactory` y crea el ámbito a mano:
+- **Vigila la dependencia cautiva: un singleton no debe recibir un scoped.** Si un `Singleton` recibe en su constructor algo `Scoped` (un `DbContext`, por ejemplo), esa instancia queda atrapada para siempre en el singleton y se comparte entre todas las peticiones: datos mezclados y errores de concurrencia intermitentes. Si el contenedor lo señala al arrancar, no cambies tiempos de vida al azar: decide quién debe vivir cuánto.
+- **Fuera de una petición no hay ámbito: créalo tú.** En un `BackgroundService` o una tarea programada no existe la petición que delimita los `Scoped`. Inyecta `IServiceScopeFactory` y crea el ámbito a mano:
 
   ```csharp
-  using var scope = _scopeFactory.CreateScope();
-  var repo = scope.ServiceProvider.GetRequiredService<IProductoRepository>();
+  using var scope = scopeFactory.CreateScope();
+  var repositorio = scope.ServiceProvider.GetRequiredService<IProductoRepository>();
   ```
 
-  Sin esto, o no puedes resolver el servicio, o acabas con una dependencia cautiva.
-- **No inyectes `IServiceProvider` para ir pidiendo cosas sueltas** — pedir servicios con `GetService<T>()` desde cualquier parte (el antipatrón *Service Locator*) esconde las dependencias reales de la clase: ya no basta mirar el constructor para saber qué necesita, y los tests dejan de avisarte cuando falta algo. El constructor es el contrato; mantenlo honesto.
-- **Un constructor con siete dependencias es un aviso, no un trámite** — la DI hace tan fácil añadir "una dependencia más" que las clases engordan sin fricción. Cuando el constructor no cabe en una línea de vista, la clase casi seguro tiene demasiadas responsabilidades; el arreglo es dividirla o agrupar dependencias que siempre van juntas, no acostumbrarse a la lista.
+- **No inyectes `IServiceProvider` para ir pidiendo cosas sueltas.** Pedir servicios con `GetService<T>()` desde cualquier parte (el antipatrón *Service Locator*) esconde las dependencias reales: ya no basta mirar el constructor para saber qué necesita la clase, y las pruebas dejan de avisar cuando falta algo.
+- **Un constructor con siete dependencias es un aviso, no un trámite.** La DI hace tan fácil añadir «una dependencia más» que las clases engordan sin fricción. Cuando el constructor no cabe en una línea, la clase casi seguro tiene demasiadas responsabilidades: divídela.
+
+## Documentación oficial
+
+- [Microsoft Learn: inyección de dependencias en ASP.NET Core](https://learn.microsoft.com/aspnet/core/fundamentals/dependency-injection) — registro, tiempos de vida, validación de ámbitos y los servicios que registra el framework. La tabla de tiempos de vida y la sección de «servicios con ámbito en singletons» son las que más se consultan.
+- [Microsoft Learn: directrices de inyección de dependencias](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection-guidelines) — las recomendaciones de diseño y los antipatrones, válidas también fuera de la web.
+
+## Recursos didácticos
+
+- [Tiempos de vida de los servicios explicados con ejemplos](https://learn.microsoft.com/dotnet/core/extensions/dependency-injection-usage) — un programa de consola que imprime los identificadores de cada instancia y hace visible la diferencia entre `Singleton`, `Scoped` y `Transient`.
 
 ---
 
