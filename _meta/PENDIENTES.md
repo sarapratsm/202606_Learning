@@ -4,10 +4,6 @@ Guías que aún no existen en el repositorio, agrupadas por categoría. Cuando u
 
 ---
 
-## Lenguajes
-
-- **Programación de sistemas en C con POSIX:** convertir en fichas en español el material original de [`lenguajes/c/`](../lenguajes/c/README.md): procesos y E/S de bajo nivel, hilos con `pthread` y *sockets* (con los tres modelos de servidor). Los PDF se conservan como material original.
-
 ## IA
 
 - **Stable Diffusion:** qué es, los codificadores VAE y el espacio latente.
