@@ -175,15 +175,15 @@ self.user_id._bus_send('simple_notification', {
 })
 ```
 
-Si Jordi tiene Odoo abierto, le sale el aviso sin recargar nada. Si no lo tiene, **se pierde**. (Ficha propia **pendiente de escribir**.)
+Si Jordi tiene Odoo abierto, le sale el aviso sin recargar nada. Si no lo tiene (y no se reconecta en unos minutos), **se pierde**. → [Tiempo real con el bus](Tiempo-Real-con-el-Bus.md)
 
 ### 9. Notificación push del navegador
 
-Un aviso del sistema operativo, con Odoo cerrado. Requiere que la persona haya dado permiso en su navegador y algo de infraestructura (claves VAPID, *service worker*). (Ficha propia **pendiente de escribir**.)
+Un aviso del sistema operativo, con Odoo cerrado. Requiere que la persona haya dado permiso en su navegador y algo de infraestructura (claves VAPID, *service worker*). → [Notificaciones push del navegador](Notificaciones-Push-del-Navegador.md)
 
 ### 10. Sin escribir código
 
-Buena parte de lo anterior se configura desde la interfaz con **acciones automatizadas**: "cuando un pedido pase a `shipped`, envía esta plantilla y crea una actividad". (Ficha propia **pendiente de escribir**.)
+Buena parte de lo anterior se configura desde la interfaz con **acciones automatizadas**: "cuando un pedido pase a `shipped`, envía esta plantilla y crea una actividad". → [Notificaciones sin código](Notificaciones-sin-Codigo.md)
 
 ---
 
@@ -200,9 +200,9 @@ Buena parte de lo anterior se configura desde la interfaz con **acciones automat
 | Que el aviso llegue a quien siga el documento | `message_post` + subtipo + seguidores | [Chatter](Chatter-y-Seguidores.md) |
 | Escribir a un cliente externo | `mail.template` + `send_mail` | [Plantillas](Plantillas-de-Correo.md) |
 | Que quien reciba el aviso **tenga que hacer algo** | `activity_schedule` | [Actividades](Actividades.md) |
-| Avisar en el mismo segundo, sin recargar | `_bus_send` | Pendiente |
-| Avisar con Odoo cerrado | Push web | Pendiente |
-| Lo mismo, pero configurable por quien administra | Acción automatizada | Pendiente |
+| Avisar en el mismo segundo, sin recargar | `_bus_send` | [Bus](Tiempo-Real-con-el-Bus.md) |
+| Avisar con Odoo cerrado | Push web | [Push](Notificaciones-Push-del-Navegador.md) |
+| Lo mismo, pero configurable por quien administra | Acción automatizada | [Sin código](Notificaciones-sin-Codigo.md) |
 
 ## Los tres errores de elección más comunes
 

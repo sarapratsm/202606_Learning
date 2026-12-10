@@ -67,7 +67,7 @@ Colección personal de guías de tecnología en español, organizadas por catego
 - Entornos de prueba seguros sobre bases de datos en producción
 - Búsquedas y filtros avanzados (dominios, search panel, filtros dinámicos)
 - Gestión de parámetros de configuración (odoo.conf, parámetros del sistema, ajustes, IDs externos)
-- Mecanismos de notificación (avisos flotantes, excepciones, chatter, seguidores, plantillas de correo, actividades)
+- Mecanismos de notificación (avisos flotantes, excepciones, chatter, seguidores, plantillas de correo, actividades, bus en tiempo real, push del navegador y acciones automatizadas)
 - Botones de acción (type="object") y ejecución de lógica desde vistas
 - Herencia de vistas con xpath
 - Frontend del cliente web (assets, componentes Owl, plantillas QWeb de cliente y SCSS)

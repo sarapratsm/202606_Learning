@@ -246,7 +246,7 @@ Es un mecanismo potente para modelar procesos —cada paso abre el siguiente— 
 Tres vías, y ninguna hay que programarla:
 
 1. **El aviso de asignación.** Al crearse (o al cambiar de responsable), la actividad manda un `message_notify` a la persona asignada, renderizado en su idioma, con el resumen, el tipo y la fecha límite. Llega a su campana o a su correo según su `notification_type`.
-2. **La campana de actividades de la barra superior.** El icono de reloj lista las actividades pendientes agrupadas por modelo, con contador de vencidas. Se actualiza en tiempo real: crear una actividad envía un mensaje por el bus (`bus.bus`) al responsable, así que el contador cambia sin recargar la página.
+2. **La campana de actividades de la barra superior.** El icono de reloj lista las actividades pendientes agrupadas por modelo, con contador de vencidas. Se actualiza en tiempo real: crear una actividad envía un mensaje por el [bus](Tiempo-Real-con-el-Bus.md) (`bus.bus`) al responsable, así que el contador cambia sin recargar la página.
 3. **Las vistas y filtros.** Con `activity_state` y `activity_user_id` en el modelo, cualquier listado puede filtrar "mis actividades vencidas". Es la vía que de verdad se usa para trabajar: el aviso avisa una vez, el filtro está siempre.
 
 ## Errores frecuentes

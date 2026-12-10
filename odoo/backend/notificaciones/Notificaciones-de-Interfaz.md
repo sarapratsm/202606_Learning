@@ -21,7 +21,7 @@ Para *feedback* inmediato dirigido a quien acaba de actuar, cuando el aviso no t
 - Avisar de un resultado parcial: "18 de 20 correos enviados; 2 sin dirección".
 - Errores no bloqueantes en el navegador: "No se pudo copiar al portapapeles".
 
-Y **no** se usa para lo que tiene que quedar registrado (eso es [chatter](Chatter-y-Seguidores.md)), para lo que debe impedir una operación (eso es una [excepción](Errores-y-Avisos.md)) ni para avisar a otra persona (eso es el bus (`bus.bus`) o el chatter).
+Y **no** se usa para lo que tiene que quedar registrado (eso es [chatter](Chatter-y-Seguidores.md)), para lo que debe impedir una operación (eso es una [excepción](Errores-y-Avisos.md)) ni para avisar a otra persona (eso es el [bus](Tiempo-Real-con-el-Bus.md) (`bus.bus`) o el chatter).
 
 Seguimos con el ejemplo de la colección: un modelo `shop.order` de una tienda online, y el pedido **SO0042** del cliente Marina Costa.
 
@@ -285,9 +285,9 @@ La diferencia de fondo con un *toast* no es visual: un diálogo **espera una res
 
 Es lo que se aprende por las malas, así que va explícito:
 
-- **No funciona desde una tarea programada (cron).** Un cron no tiene navegador al que devolver una acción: nadie ha pulsado nada. Lo que se devuelva se descarta en silencio. Para avisar desde un cron: [chatter](Chatter-y-Seguidores.md), [actividad](Actividades.md), [correo](Plantillas-de-Correo.md) o bus (`bus.bus`).
+- **No funciona desde una tarea programada (cron).** Un cron no tiene navegador al que devolver una acción: nadie ha pulsado nada. Lo que se devuelva se descarta en silencio. Para avisar desde un cron: [chatter](Chatter-y-Seguidores.md), [actividad](Actividades.md), [correo](Plantillas-de-Correo.md) o [bus](Tiempo-Real-con-el-Bus.md) (`bus.bus`).
 - **No funciona desde un método llamado por otro método** que ignore su valor de retorno. Si `action_confirm` devuelve un aviso pero quien lo llama es un `_confirm_all()` que no propaga el retorno, el aviso desaparece. El diccionario tiene que llegar hasta el `return` que ve el cliente.
-- **No sirve para avisar a otra persona.** La acción se devuelve por el mismo canal HTTP que trajo la petición: llega a quien pulsó el botón y a nadie más. Para avisar a otro usuario en el mismo instante, el bus (`bus.bus`).
+- **No sirve para avisar a otra persona.** La acción se devuelve por el mismo canal HTTP que trajo la petición: llega a quien pulsó el botón y a nadie más. Para avisar a otro usuario en el mismo instante, el [bus](Tiempo-Real-con-el-Bus.md) (`bus.bus`).
 - **No se puede mostrar dos avisos desde Python en una llamada.** Solo hay un valor de retorno. Si tienes dos cosas que decir, júntalas en un mensaje o encadena con `next`.
 - **No sobrevive a una excepción.** Si después de construir el aviso lanzas un `UserError`, el cliente recibe el error, no el aviso.
 

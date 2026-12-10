@@ -233,7 +233,7 @@ Orden propuesto: por valor de uso y por dependencias entre colecciones. Las pequ
 | 1 | `desarrollo-web/backend-dotnet/de-wpf-a-web` | 15 | `Entity-Framework-Core.md` salió de aquí a `bases-de-datos/acceso-a-datos-dotnet` el 28/07/2026; el README la enlaza en su nueva ubicación. |
 | 2 | `desarrollo-web/frontend/frontend-react` | 28 | ⚠️ La más grande. La skill citaba su `README.md` como modelo de índice y `clsx.md` como ejemplo; ya no (ver sección 8). |
 
-> `odoo/backend/notificaciones` no está en esta lista: se creó directamente en formato nuevo (no es una conversión), y está incompleta a propósito — le faltan 3 fichas propias, detalladas en su README.
+> `odoo/backend/notificaciones` no está en esta lista: se creó directamente en formato nuevo (no es una conversión), y se completó el 10/12/2026 con las tres fichas que faltaban (bus, push del navegador y notificaciones sin código).
 
 ---
 

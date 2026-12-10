@@ -20,20 +20,9 @@ Empieza por el mapa: es el que decide qué ficha necesitas. Las demás se apoyan
 | 4 | [Chatter, mensajes y seguidores](Chatter-y-Seguidores.md) | El historial del registro: `message_post`, subtipos, seguidores y rastreo de campos. La ficha central. |
 | 5 | [Plantillas de correo](Plantillas-de-Correo.md) | `mail.template`: renderizado, cola de envío, adjuntos e idioma del destinatario. |
 | 6 | [Actividades](Actividades.md) | El aviso que además es trabajo: `activity_schedule`, tipos, cierre y cadenas. |
-
----
-
-## Pendiente de escribir
-
-La colección está incompleta a propósito: el trabajo se detuvo el **2026-09-07** con seis fichas terminadas. Estos tres mecanismos están descritos y con ejemplo en la ficha 1 ([Tipos de notificación](Tipos-de-Notificacion.md), apartados 8, 9 y 10), pero **no tienen ficha propia todavía**:
-
-| Ficha prevista | Qué debe cubrir |
-|---|---|
-| Tiempo real con el bus | `bus.bus`, el *mixin* `bus.listener.mixin` y `_bus_send`, el tipo `simple_notification`, canales propios con `_build_bus_channel_list`, la suscripción desde JavaScript y la semántica transaccional (los mensajes salen en el *post-commit*). |
-| Notificaciones push del navegador | Push web con `mail.push` y `mail.push.device`, claves VAPID, *service worker*, el permiso del navegador y el cron de envío. |
-| Notificaciones sin código | Acciones automatizadas (`base_automation`) y acciones de servidor de tipo `mail_post`, `next_activity`, `followers` y `webhook`, para configurar avisos desde la interfaz. |
-
-Al añadirlas hay que hacer tres cosas más: enlazarlas en la tabla de orden de lectura de este índice, devolver los enlaces en la ficha 1 (donde ahora dice "Ficha propia pendiente de escribir" y "Pendiente" en la tabla de decisión) y restaurar los enlaces al bus que quedaron como texto plano en [Notificaciones de interfaz](Notificaciones-de-Interfaz.md) y [Actividades](Actividades.md).
+| 7 | [Tiempo real con el bus](Tiempo-Real-con-el-Bus.md) | El empujón al navegador abierto: `_bus_send`, `bus_service`, canales propios y por qué el mensaje sale solo tras el *commit*. |
+| 8 | [Notificaciones push del navegador](Notificaciones-Push-del-Navegador.md) | El aviso con Odoo cerrado: suscripciones, claves VAPID, el cron de envío y por qué hay que apagarlo en las copias de pruebas. |
+| 9 | [Notificaciones sin código](Notificaciones-sin-Codigo.md) | Acciones automatizadas: los mismos mecanismos configurados desde la interfaz, y cuándo conviene pasarlos a código. |
 
 ---
 
