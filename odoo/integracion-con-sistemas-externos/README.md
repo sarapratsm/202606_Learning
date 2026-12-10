@@ -31,4 +31,6 @@ Pensada para perfiles backend que ya saben consumir una API REST, pero no han in
 
 ---
 
+> ¿Quieres que un asistente de IA consulte datos y prepare borradores en Odoo? [Conectar Claude y Odoo](../../ia/mcp/Conectar-Claude-y-Odoo.md) construye un servidor MCP sobre la API externa.
+
 > Piezas relacionadas: [Parámetros del sistema](../configuracion-parametros/Parametros-del-Sistema.md) para guardar URLs y tokens, [Recordsets](../fundamentos/Recordsets.md) para entender lo que devuelve el ORM que expone la API, y [Entornos: desarrollo, staging y producción](../pruebas-seguras/Entornos-dev-staging-produccion.md) para probar una integración sin tocar datos reales.

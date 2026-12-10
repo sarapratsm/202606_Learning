@@ -10,6 +10,8 @@ Por el problema de las N×M integraciones. Si tienes 4 aplicaciones con LLM y qu
 
 > Es exactamente la historia del **Language Server Protocol**: antes, cada editor implementaba el soporte de cada lenguaje por su cuenta; con LSP, se escribe un servidor por lenguaje y funciona en todos los editores. MCP es esa misma jugada aplicada a las herramientas de los LLM, y no es casualidad —está inspirado en él de forma explícita.
 
+> Para ir más a fondo (los mensajes del protocolo, la configuración en cada producto de Claude, la autenticación de servidores remotos y un caso completo con Odoo), ver la colección [MCP](../mcp/README.md).
+
 ## ¿Cuándo y para qué se usa?
 
 - **Conectar un agente de codificación a tus sistemas** — que pueda leer las incidencias de Jira, consultar el esquema de la base de datos de desarrollo o buscar en la documentación interna sin que salgas del editor.

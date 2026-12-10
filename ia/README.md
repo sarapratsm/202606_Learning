@@ -13,6 +13,9 @@ En **imagen generativa**: cómo funciona por dentro un modelo de difusión y có
 ### [Ingeniería con LLMs](ingenieria-con-llms/README.md)
 El recorrido completo en dos frentes: programar con IA (agentes de codificación, prompting, desarrollo dirigido por especificación, revisión de código generado y cómo empaquetar y distribuir las extensiones del agente con plugins y marketplaces) y construir software con LLMs (API, salidas estructuradas, tool use, agentes, MCP, evaluaciones, coste, seguridad).
 
+### [MCP (Model Context Protocol)](mcp/README.md)
+Cómo conectar Claude a tus propios sistemas: los mensajes del protocolo, la configuración en Claude Code, Claude Desktop, claude.ai y la API, cómo escribir un servidor en Python, sus riesgos de seguridad, y un caso completo para conectar Claude con Odoo.
+
 ### [Context Engineering](context-engineering/README.md)
 Cómo diseñar y gestionar todo lo que recibe un LLM en cada llamada: ventana de contexto, RAG, memoria de agentes, compactación, aislamiento entre agentes y caché de *prompt*.
 
