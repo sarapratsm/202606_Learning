@@ -14,3 +14,10 @@ desktop.ini
 
 # Información privada / específica de proyectos internos (no es tutorial genérico)
 private-information/
+
+# Claude Code: de .claude/ solo se versiona la skill crear-tutorial.
+# Ajustes, permisos locales y cualquier otra cosa que aparezca aquí quedan fuera.
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/crear-tutorial/

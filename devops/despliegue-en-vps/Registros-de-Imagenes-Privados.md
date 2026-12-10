@@ -147,7 +147,7 @@ chmod 600 /srv/env/registro-lectura.json
 
 Y sobre todo, la cuenta debe tener **solo permiso de lectura** sobre el registro. El servidor de producción nunca necesita publicar imágenes: eso lo hace el CI, con otra credencial distinta. Si alguien compromete el servidor, la diferencia entre un token de lectura y uno de escritura es la diferencia entre "han visto tu imagen" y "han publicado una imagen envenenada que se desplegará sola en todas partes".
 
-Es exactamente el principio que la colección de seguridad desarrolla en [Credenciales en llamadas salientes](../../seguridad/secretos-en-llamadas-salientes/Credenciales-en-Llamadas-Salientes.md): cada credencial con el mínimo alcance que necesite.
+Es exactamente el principio que la colección de seguridad desarrolla en [Credenciales en llamadas salientes](../../seguridad/secretos/secretos-en-llamadas-salientes/Credenciales-en-Llamadas-Salientes.md): cada credencial con el mínimo alcance que necesite.
 
 ## Desplegar tirando de la imagen
 

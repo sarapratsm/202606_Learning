@@ -10,7 +10,7 @@ Un ERP guarda justo la información sobre la que más preguntas se hacen a diari
 
 Odoo ya tiene una API externa que expone su ORM por HTTP, y MCP es el estándar para ofrecer herramientas a Claude. Esta ficha une las dos piezas: un servidor MCP pequeño que traduce herramientas con sentido de negocio en llamadas a la API de Odoo.
 
-> Si has leído la colección de [Integración de Odoo con sistemas externos](../../odoo/integracion-con-sistemas-externos/README.md), piensa en el servidor MCP como una integración más: un cliente de la API externa con su usuario y su clave, solo que quien decide qué llamar es un modelo en lugar de un script.
+> Si has leído la colección de [Integración de Odoo con sistemas externos](../../odoo/backend/integracion-con-sistemas-externos/README.md), piensa en el servidor MCP como una integración más: un cliente de la API externa con su usuario y su clave, solo que quien decide qué llamar es un modelo en lugar de un script.
 
 ## ¿Cuándo y para qué se usa?
 
@@ -67,9 +67,9 @@ En Odoo, crea un usuario interno dedicado (por ejemplo «Asistente IA», `asiste
 | `resumen_pedido` | Leer `sale.order` y sus líneas | Ventas: usuario (todos los documentos) |
 | `crear_presupuesto_borrador` | Crear `sale.order` | Ventas: usuario (todos los documentos) |
 
-Sin Contabilidad, sin Ajustes, sin permisos de administración. Después, con la sesión de ese usuario, genera una clave en Preferencias → Seguridad de la cuenta → Nueva clave de API, y guárdala fuera del código. El detalle (caducidad, rotación, reglas de registro) está en [Claves de API y usuarios de integración](../../odoo/integracion-con-sistemas-externos/Claves-de-API-y-Usuarios-de-Integracion.md).
+Sin Contabilidad, sin Ajustes, sin permisos de administración. Después, con la sesión de ese usuario, genera una clave en Preferencias → Seguridad de la cuenta → Nueva clave de API, y guárdala fuera del código. El detalle (caducidad, rotación, reglas de registro) está en [Claves de API y usuarios de integración](../../odoo/backend/integracion-con-sistemas-externos/Claves-de-API-y-Usuarios-de-Integracion.md).
 
-> **Prueba primero contra una copia.** Conecta el servidor a una base de pruebas neutralizada antes que a producción: ahí verás qué pregunta el modelo y qué hace, sin consecuencias. Cómo prepararla: [Pruebas seguras](../../odoo/pruebas-seguras/README.md).
+> **Prueba primero contra una copia.** Conecta el servidor a una base de pruebas neutralizada antes que a producción: ahí verás qué pregunta el modelo y qué hace, sin consecuencias. Cómo prepararla: [Pruebas seguras](../../odoo/entorno/pruebas-seguras/README.md).
 
 ## Paso 2: el cliente de Odoo dentro del servidor
 
@@ -215,7 +215,7 @@ if __name__ == "__main__":
 
 Qué hace: `[0, 0, {...}]` es el comando del ORM para «crear una línea nueva dentro de este pedido» (la forma en lista de `Command.create`). Odoo calcula precios, impuestos y total como si lo hubiera creado una persona desde la interfaz, porque se ejecuta la misma lógica de negocio. La herramienta devuelve la referencia y el importe para que el modelo pueda contárselo a quien pregunta.
 
-> **¿Odoo 18 o anterior?** JSON-2 llegó con Odoo 19. En versiones anteriores, cambia solo la función `odoo()` para que use `execute_kw` de XML-RPC (los argumentos con nombre van en el diccionario final); las herramientas no cambian. La sintaxis está en [API externa de Odoo](../../odoo/integracion-con-sistemas-externos/API-Externa-de-Odoo.md).
+> **¿Odoo 18 o anterior?** JSON-2 llegó con Odoo 19. En versiones anteriores, cambia solo la función `odoo()` para que use `execute_kw` de XML-RPC (los argumentos con nombre van en el diccionario final); las herramientas no cambian. La sintaxis está en [API externa de Odoo](../../odoo/backend/integracion-con-sistemas-externos/API-Externa-de-Odoo.md).
 
 ## Paso 4: probarlo y conectarlo
 

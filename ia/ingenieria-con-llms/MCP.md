@@ -173,7 +173,7 @@ GRANT SELECT ON Productos, Pedidos, LineasPedido TO mcp_lectura;
 
 Con esa configuración, el peor caso de un fallo del modelo o de una inyección es una consulta que no debería haberse hecho, no un borrado. Es la misma disciplina de siempre, aplicada a un consumidor nuevo.
 
-**Los secretos no van en la configuración del servidor.** Ni en el fichero de configuración del host, ni en los argumentos del comando (que aparecen en la lista de procesos). Variables de entorno o un gestor de secretos, como en [Gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+**Los secretos no van en la configuración del servidor.** Ni en el fichero de configuración del host, ni en los argumentos del comando (que aparecen en la lista de procesos). Variables de entorno o un gestor de secretos, como en [Gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ---
 

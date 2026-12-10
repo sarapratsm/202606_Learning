@@ -280,7 +280,7 @@ error NU1101: No se encuentra el paquete Dapperr. No existe ningún paquete con 
 
 Cada id consulta solo su fuente: un `Tienda.*` publicado en nuget.org nunca se tendría en cuenta. Al activar el mapeo hay que mapear **todos** los paquetes que se usen (el `*` de nuget.org cubre el resto), o la restauración falla con `NU1101`.
 
-Las credenciales de un feed privado no van en el `nuget.config` versionado: ni tokens ni contraseñas. Se inyectan desde el entorno del desarrollador o del CI; el razonamiento y las alternativas están en [gestión de secretos en desarrollo](../../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+Las credenciales de un feed privado no van en el `nuget.config` versionado: ni tokens ni contraseñas. Se inyectan desde el entorno del desarrollador o del CI; el razonamiento y las alternativas están en [gestión de secretos en desarrollo](../../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ## Crear un paquete propio
 

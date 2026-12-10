@@ -12,7 +12,7 @@ Una aplicación SaaS de gestión de pedidos atiende con el mismo código y la mi
 
 ## ¿Cuándo y para qué se usa?
 
-Ocurre en cada petición HTTP, en un *middleware* (pieza que se ejecuta antes del código de negocio, ver [Routing y Middleware](../../desarrollo-web/de-wpf-a-web/Routing-y-Middleware.md)), y deja el tenant en el contexto de la petición, que se desarrolla en [Tenant Context](Tenant-Context.md). Qué se hace con ese tenant (filtrar filas, abrir otra base) está en [Aislamiento por Fila](Aislamiento-por-Fila.md) y [Estrategias de Aislamiento](Estrategias-de-Aislamiento.md).
+Ocurre en cada petición HTTP, en un *middleware* (pieza que se ejecuta antes del código de negocio, ver [Routing y Middleware](../../desarrollo-web/backend-dotnet/de-wpf-a-web/Routing-y-Middleware.md)), y deja el tenant en el contexto de la petición, que se desarrolla en [Tenant Context](Tenant-Context.md). Qué se hace con ese tenant (filtrar filas, abrir otra base) está en [Aislamiento por Fila](Aislamiento-por-Fila.md) y [Estrategias de Aislamiento](Estrategias-de-Aislamiento.md).
 
 ## De dónde sale el tenant
 
@@ -26,7 +26,7 @@ La pregunta decisiva no es «qué es más cómodo», sino **quién controla el v
 | Cabecera | `X-Tenant-Id: acme` | El cliente | Cómodo en APIs entre sistemas | Cualquiera puede enviar otro valor; no sirve en navegación normal |
 | Claim del token | `tenant_id` dentro de un JWT firmado | El servidor que emite el token | No falsificable sin la clave de firma | Exige autenticación previa; una persona en varios tenants necesita un token por tenant |
 
-Ninguno es suficiente solo en todos los casos. La regla práctica: **el tenant de una petición autenticada se toma o se contrasta con el claim firmado**; el subdominio, la ruta o la cabecera sirven para *ubicar* al visitante (sobre todo antes de iniciar sesión), nunca para *autorizarlo*. Para qué es un JWT y cómo se valida está en [JWT](../../seguridad/autenticacion-y-autorizacion/JWT.md).
+Ninguno es suficiente solo en todos los casos. La regla práctica: **el tenant de una petición autenticada se toma o se contrasta con el claim firmado**; el subdominio, la ruta o la cabecera sirven para *ubicar* al visitante (sobre todo antes de iniciar sesión), nunca para *autorizarlo*. Para qué es un JWT y cómo se valida está en [JWT](../../seguridad/acceso/autenticacion-y-autorizacion/JWT.md).
 
 ### El ataque: cambiar la cabecera
 
@@ -272,7 +272,7 @@ HTTP/1.1 200 OK
 [{"id":2,"tenantId":2,"total":990}]
 ```
 
-Al ejecutarse el contraste, nadie estaba autenticado todavía, así que `IsAuthenticated` era `false` y se saltó la comprobación; después `UseAuthentication` identificó a Ana y la autorización la dejó pasar. No hay ningún error ni ninguna excepción: el fallo es silencioso y el resultado, el pedido de Globex en manos de Acme. Más sobre el orden del pipeline en [Routing y Middleware](../../desarrollo-web/de-wpf-a-web/Routing-y-Middleware.md).
+Al ejecutarse el contraste, nadie estaba autenticado todavía, así que `IsAuthenticated` era `false` y se saltó la comprobación; después `UseAuthentication` identificó a Ana y la autorización la dejó pasar. No hay ningún error ni ninguna excepción: el fallo es silencioso y el resultado, el pedido de Globex en manos de Acme. Más sobre el orden del pipeline en [Routing y Middleware](../../desarrollo-web/backend-dotnet/de-wpf-a-web/Routing-y-Middleware.md).
 
 ## Resolución por subdominio robusta
 

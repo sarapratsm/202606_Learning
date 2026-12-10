@@ -14,17 +14,9 @@ Colección personal de guías de tecnología en español, organizadas por catego
 - Tipos de APIs y diseño y mantenimiento de contratos
 
 ### [Desarrollo web](desarrollo-web/README.md)
-- ASP.NET Core desde cero (novedades sobre .NET Core, atributos, modelos de programación web y despliegue)
-- Transición desde C# WPF a la web
-- Stack frontend con React, Vite y TypeScript
-- Accesibilidad web con WCAG
-- Buenas prácticas en webs multiidioma
-- SEO técnico
-- Direcciones web y metadatos (canónica, hreflang, robots.txt, sitemap, Open Graph, JSON-LD y redirecciones)
-- Imágenes y derechos de autor (licencias, bancos gratuitos y buenas prácticas al publicar)
-- Efecto parallax con CSS (historia y técnicas)
-- Integración de un manual de usuario dentro de una app React
-- Eventos del DOM (jerarquía Event, UIEvent, MouseEvent y PointerEvent, y filtrado por botón)
+- **Backend con .NET:** ASP.NET Core desde cero (novedades sobre .NET Core, atributos, modelos de programación web y despliegue), transición desde C# WPF a la web y correo transaccional
+- **Frontend:** stack con React, Vite y TypeScript, eventos del DOM (jerarquía Event, UIEvent, MouseEvent y PointerEvent), accesibilidad con WCAG, efecto parallax con CSS e integración de un manual de usuario dentro de una app React
+- **Publicación:** SEO técnico, direcciones web y metadatos (canónica, hreflang, robots.txt, sitemap, Open Graph, JSON-LD y redirecciones), webs multiidioma e imágenes y derechos de autor
 
 ### [Lenguajes y runtimes](lenguajes/README.md)
 - Fundamentos de C# y .NET (lenguaje, runtime, MSBuild y NuGet)
@@ -48,9 +40,8 @@ Colección personal de guías de tecnología en español, organizadas por catego
 
 ### [DevOps y control de versiones](devops/README.md)
 - Git
-- Administración de organizaciones de GitHub (permisos, equipos, rulesets, seguridad y gobierno)
 - CI/CD
-- Dependabot (actualización automática de dependencias, alertas de seguridad y fusión automática)
+- GitHub: administración de organizaciones (permisos, equipos, rulesets, seguridad y gobierno) y Dependabot (actualización automática de dependencias, alertas de seguridad y fusión automática)
 - Docker
 - Despliegue en un VPS propio (proxy inverso, HTTPS, backups, VPN)
 - Almacenamiento de objetos con Cloudflare R2
@@ -86,25 +77,21 @@ Colección personal de guías de tecnología en español, organizadas por catego
 - Hitos de proyecto, entregables y facturación
 - Integración con sistemas externos (API externa JSON-2/XML-RPC, claves de API, endpoints REST con controladores, llamadas salientes y manejo robusto de errores)
 
-### [Herramientas y sistemas](herramientas/README.md)
-- Correo transaccional
-
 ### [IA](ia/README.md)
 - Ingeniería con LLMs (desarrollo asistido con agentes de código, plugins y marketplaces)
 - Construcción de software con modelos (APIs, tool use, sistemas multiagente, MCP, evaluaciones, costes y seguridad)
 - MCP en profundidad (protocolo, configuración en Claude, servidores propios, seguridad y conexión de Claude con Odoo)
 - Context engineering (diseño, optimización y gestión del contexto en prompts)
 - Ollama (modelos de lenguaje locales: instalación, API REST, elección de modelo y rendimiento)
-- Modelos de difusión para generación de imagen
-- Control estructural con ControlNet (preprocesadores, pesos, ventanas de control y multi-ControlNet)
+- Imagen generativa: modelos de difusión y control estructural con ControlNet (preprocesadores, pesos, ventanas de control y multi-ControlNet)
 
 ---
 
 ## Otros contenidos del repositorio
 
-Lo que no son guías vive en [`_meta/`](_meta/), para que en la raíz solo queden las categorías:
+Lo que no son guías vive en [`_meta/`](_meta/) y en [`.claude/`](.claude/), para que en la raíz solo queden las categorías:
 
 - [Configuración de Claude Code](_meta/claude/README.md): copia de la configuración personal (instrucciones, ajustes, línea de estado y memoria).
-- [Skill `crear-tutorial`](_meta/skills/crear-tutorial/SKILL.md): metodología para añadir nuevas guías a este repositorio.
+- [Skill `crear-tutorial`](.claude/skills/crear-tutorial/SKILL.md): metodología para añadir nuevas guías a este repositorio. Es global: `~/.claude/skills/crear-tutorial` es un enlace a esta carpeta (ver [cómo recrearlo](_meta/claude/README.md#la-skill-crear-tutorial)).
 - [PENDIENTES.md](_meta/PENDIENTES.md): temas que aún no están escritos.
 - [REESCRITURA.md](_meta/REESCRITURA.md): documento de trabajo de la conversión de las colecciones al formato de guía completa.

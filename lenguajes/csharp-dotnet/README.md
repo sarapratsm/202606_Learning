@@ -64,4 +64,4 @@ Cómo una aplicación .NET (de consola, *worker* o web) lee sus ajustes externos
 
 ---
 
-> Para ver estas piezas en un backend web: [Primeros pasos con ASP.NET Core](../../desarrollo-web/asp-net-core/README.md). Para quien viene de escritorio: [De C# WPF a C# para web](../../desarrollo-web/de-wpf-a-web/README.md).
+> Para ver estas piezas en un backend web: [Primeros pasos con ASP.NET Core](../../desarrollo-web/backend-dotnet/asp-net-core/README.md). Para quien viene de escritorio: [De C# WPF a C# para web](../../desarrollo-web/backend-dotnet/de-wpf-a-web/README.md).

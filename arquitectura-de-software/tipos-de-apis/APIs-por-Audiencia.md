@@ -141,7 +141,7 @@ La autenticación responde a *quién* llama; la autorización (aquí, los alcanc
 | mTLS | El cliente, mediante un certificado | Socios con requisitos altos; servicios internos | Emitir, rotar y revocar certificados |
 | Token de usuario (JWT u opaco) | La persona usuaria | El front de la tienda hacia su API | Es el caso de la API interna que llega al navegador |
 
-Cómo funcionan los flujos de OAuth 2.0 y los tokens se explica en [OAuth2](../../seguridad/autenticacion-y-autorizacion/OAuth2.md) y [JWT](../../seguridad/autenticacion-y-autorizacion/JWT.md); aquí solo importa qué elegir según la audiencia.
+Cómo funcionan los flujos de OAuth 2.0 y los tokens se explica en [OAuth2](../../seguridad/acceso/autenticacion-y-autorizacion/OAuth2.md) y [JWT](../../seguridad/acceso/autenticacion-y-autorizacion/JWT.md); aquí solo importa qué elegir según la audiencia.
 
 Reglas que valen para las tres: una credencial **por cliente** (nunca una clave compartida), con los **alcances mínimos** de su caso de uso y revocable de forma individual.
 

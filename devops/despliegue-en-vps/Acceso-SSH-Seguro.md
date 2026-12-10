@@ -160,7 +160,7 @@ restrict,command="/srv/scripts/deploy.sh" ssh-ed25519 AAAAC3Nza... ci-deploy
 - `restrict` desactiva de golpe el reenvío de puertos, el reenvío de agente, X11 y la asignación de terminal. Es el punto de partida más seguro.
 - `command="..."` fuerza que esa clave ejecute **siempre** ese script, ignorando lo que pida el cliente. Aunque alguien robe la clave del CI, lo único que consigue es lanzar el despliegue, no una shell.
 
-La clave privada se guarda como secreto del sistema de CI, nunca en el repositorio. Sobre por qué eso importa y qué hacer si se filtra, la colección de seguridad lo trata a fondo en [Por qué los secretos no van a Git](../../seguridad/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
+La clave privada se guarda como secreto del sistema de CI, nunca en el repositorio. Sobre por qué eso importa y qué hacer si se filtra, la colección de seguridad lo trata a fondo en [Por qué los secretos no van a Git](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
 
 ## Errores frecuentes
 

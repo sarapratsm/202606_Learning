@@ -15,4 +15,4 @@ Cada ficha explica qué es la herramienta, por qué existe, cuándo se usa y có
 
 ---
 
-> Antes de saltar aquí conviene tener claro el mapa completo en [Tipos de tests](../testing-dotnet/Tipos-de-tests.md), y recordar que el E2E no sustituye a los tests de integración con base de datos real ([Testcontainers](../testing-dotnet/Testcontainers.md)) ni a los unitarios de frontend ([Vitest](../../desarrollo-web/frontend-react/Vitest.md)) — los complementa.
+> Antes de saltar aquí conviene tener claro el mapa completo en [Tipos de tests](../testing-dotnet/Tipos-de-tests.md), y recordar que el E2E no sustituye a los tests de integración con base de datos real ([Testcontainers](../testing-dotnet/Testcontainers.md)) ni a los unitarios de frontend ([Vitest](../../desarrollo-web/frontend/frontend-react/Vitest.md)) — los complementa.

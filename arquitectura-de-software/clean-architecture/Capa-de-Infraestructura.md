@@ -307,7 +307,7 @@ public class PasarelaPagoOpciones
 }
 ```
 
-`ValidateOnStart()` hace que una clave ausente rompa el arranque con un mensaje claro, no el primer cobro en producción. Las claves reales no van al repositorio: en desarrollo, a *user secrets*; en producción, a variables de entorno o a un almacén de secretos. Las opciones están en la [guía de gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+`ValidateOnStart()` hace que una clave ausente rompa el arranque con un mensaje claro, no el primer cobro en producción. Las claves reales no van al repositorio: en desarrollo, a *user secrets*; en producción, a variables de entorno o a un almacén de secretos. Las opciones están en la [guía de gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ## Probar la capa contra tecnología real
 

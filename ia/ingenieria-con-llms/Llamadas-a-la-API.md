@@ -32,7 +32,7 @@ import anthropic
 client = anthropic.Anthropic()   # lee ANTHROPIC_API_KEY del entorno
 ```
 
-Ese constructor vacío no es pereza, es lo correcto: la clave viaja en una variable de entorno y no aparece en el código ni en Git. **La alternativa —`anthropic.Anthropic(api_key="sk-ant-...")`— es el error de seguridad más repetido en proyectos con LLM**, porque una clave en el repositorio sigue ahí después de borrarla del fichero: está en el historial. El manejo correcto está en [Gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+Ese constructor vacío no es pereza, es lo correcto: la clave viaja en una variable de entorno y no aparece en el código ni en Git. **La alternativa —`anthropic.Anthropic(api_key="sk-ant-...")`— es el error de seguridad más repetido en proyectos con LLM**, porque una clave en el repositorio sigue ahí después de borrarla del fichero: está en el historial. El manejo correcto está en [Gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ---
 

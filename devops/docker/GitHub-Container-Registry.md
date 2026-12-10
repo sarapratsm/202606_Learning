@@ -73,7 +73,7 @@ Login Succeeded
 
 `--password-stdin` no es un detalle estético. La alternativa, `docker login -p "$GHCR_TOKEN"` (❌), deja el token escrito en `~/.bash_history` y visible en la lista de procesos mientras el comando corre; el propio Docker responde `WARNING! Using --password via the CLI is insecure. Use --password-stdin.`
 
-La credencial queda guardada en `~/.docker/config.json` codificada en base64, **no cifrada**. Trátala como una contraseña en claro: `chmod 600` al fichero y rotación inmediata si la máquina se compromete. Sobre cómo manejar este tipo de credenciales en el día a día, ver [Gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+La credencial queda guardada en `~/.docker/config.json` codificada en base64, **no cifrada**. Trátala como una contraseña en claro: `chmod 600` al fichero y rotación inmediata si la máquina se compromete. Sobre cómo manejar este tipo de credenciales en el día a día, ver [Gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ## Publicar a mano
 

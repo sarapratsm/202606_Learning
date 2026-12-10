@@ -206,7 +206,7 @@ string contraseñaConfigurada = config["Seed:AdminPassword"]
     ?? throw new InvalidOperationException("Falta Seed:AdminPassword");
 ```
 
-Que falle el arranque es deliberado: una contraseña por defecto silenciosa es la que acaba en producción. Dónde poner ese valor en local y en despliegue lo cubre [Gestión de secretos en desarrollo](../gestion-de-secretos-en-desarrollo/README.md).
+Que falle el arranque es deliberado: una contraseña por defecto silenciosa es la que acaba en producción. Dónde poner ese valor en local y en despliegue lo cubre [Gestión de secretos en desarrollo](../secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ## La seed aleatoria, a fondo
 

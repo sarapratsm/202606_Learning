@@ -161,7 +161,7 @@ private const string ApiKey = "sk-ant-api03-...";  // acaba en Git para siempre
 public async Task<IActionResult> Eliminar(int id) { ... }   // falta [Authorize]
 ```
 
-El último es el más típico: **el modelo implementa lo que pediste, y la autorización no estaba en lo que pediste.** No es un fallo del modelo, es un hueco de la especificación. Merece una comprobación explícita en la revisión de cualquier endpoint nuevo. Para el manejo correcto de credenciales, la referencia está en [Gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+El último es el más típico: **el modelo implementa lo que pediste, y la autorización no estaba en lo que pediste.** No es un fallo del modelo, es un hueco de la especificación. Merece una comprobación explícita en la revisión de cualquier endpoint nuevo. Para el manejo correcto de credenciales, la referencia está en [Gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ---
 

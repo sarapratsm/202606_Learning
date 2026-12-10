@@ -431,7 +431,7 @@ La solución intermedia es habitual: avisar con un identificador y los pocos cam
 - **Errores sin detalles.** Un `401` genérico (`Firma no válida.`) para cualquier fallo de verificación; el motivo exacto (`TimestampOutOfWindow`, `BadSignature`) solo en el log. Distinguirlos en la respuesta ayuda a quien intenta falsificar.
 - **Limitar el tamaño del cuerpo** antes de leerlo entero y verificar la firma **antes** de hacer nada costoso con el contenido.
 
-El secreto no se versiona: va en un gestor de secretos o variables de entorno (ver [Gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md)).
+El secreto no se versiona: va en un gestor de secretos o variables de entorno (ver [Gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md)).
 
 ## Seguridad del emisor
 
@@ -561,7 +561,7 @@ Queda un problema del lado del emisor: guardar el cambio (`order.status = shippe
 | Un pedido enviado figura como pagado | Se aplican los eventos en orden de llegada, sin comprobar la marca del recurso. |
 | Se aceptan peticiones capturadas días después | La firma no incluye la marca de tiempo o no se comprueba la ventana. |
 | El emisor accede a servicios internos | Falta validación de la URL resuelta (SSRF), o se siguen redirecciones. |
-| Un secreto aparece en el historial de Git | Secreto en el repositorio. Rótalo y guárdalo en un gestor de secretos (ver [Gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md)). |
+| Un secreto aparece en el historial de Git | Secreto en el repositorio. Rótalo y guárdalo en un gestor de secretos (ver [Gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md)). |
 | Eventos «perdidos» tras una caída del receptor | Se agotó la agenda de reintentos y no hay reconciliación ni reenvío manual. |
 
 ## Buenas prácticas avanzadas

@@ -43,4 +43,4 @@ Está pensada para perfiles backend que ya saben qué es una API y han usado alg
 
 ---
 
-> Piezas relacionadas: la ficha [MCP](../ingenieria-con-llms/MCP.md) de Ingeniería con LLMs explica cuándo compensa MCP frente a una herramienta local, y [Salidas estructuradas y tool use](../ingenieria-con-llms/Salidas-Estructuradas-y-Tool-Use.md) cómo usa el modelo las herramientas. Para el lado de Odoo, la colección [Integración de Odoo con sistemas externos](../../odoo/integracion-con-sistemas-externos/README.md) cubre la API externa y las claves en detalle.
+> Piezas relacionadas: la ficha [MCP](../ingenieria-con-llms/MCP.md) de Ingeniería con LLMs explica cuándo compensa MCP frente a una herramienta local, y [Salidas estructuradas y tool use](../ingenieria-con-llms/Salidas-Estructuradas-y-Tool-Use.md) cómo usa el modelo las herramientas. Para el lado de Odoo, la colección [Integración de Odoo con sistemas externos](../../odoo/backend/integracion-con-sistemas-externos/README.md) cubre la API externa y las claves en detalle.

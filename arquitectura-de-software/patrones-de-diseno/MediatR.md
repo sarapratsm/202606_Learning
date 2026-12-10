@@ -263,7 +263,7 @@ public class RegistroBehavior<TRequest, TResponse>(ILogger<RegistroBehavior<TReq
 
 El `finally` registra la duración también cuando algo lanza.
 
-**Validación con FluentValidation** ([FluentValidation](../../desarrollo-web/de-wpf-a-web/FluentValidation.md)). El behavior recibe todos los `IValidator<TRequest>` registrados para esa petición (cero, uno o varios) y lanza si alguno falla:
+**Validación con FluentValidation** ([FluentValidation](../../desarrollo-web/backend-dotnet/de-wpf-a-web/FluentValidation.md)). El behavior recibe todos los `IValidator<TRequest>` registrados para esa petición (cero, uno o varios) y lanza si alguno falla:
 
 ```csharp
 public class ConfirmarPedidoValidador : AbstractValidator<ConfirmarPedidoComando>

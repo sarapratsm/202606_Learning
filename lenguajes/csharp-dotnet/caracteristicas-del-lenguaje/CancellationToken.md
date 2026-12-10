@@ -341,7 +341,7 @@ info: NotificadorPedidos[0]
       Limpieza terminada
 ```
 
-El host espera a que los servicios terminen hasta `HostOptions.ShutdownTimeout`, cuyo valor por defecto resultó ser `00:00:30` (se imprimió `host.Services.GetRequiredService<IOptions<HostOptions>>().Value.ShutdownTimeout` con .NET 10). La documentación indica que ese plazo incluye también los servicios que implementen `StoppingAsync` y `StoppedAsync`. Un worker que ignora el `stoppingToken` retrasa el apagado hasta agotarlo; el host y su configuración se explican en [Hosts y builders](../../../desarrollo-web/de-wpf-a-web/Hosts-y-Builders.md).
+El host espera a que los servicios terminen hasta `HostOptions.ShutdownTimeout`, cuyo valor por defecto resultó ser `00:00:30` (se imprimió `host.Services.GetRequiredService<IOptions<HostOptions>>().Value.ShutdownTimeout` con .NET 10). La documentación indica que ese plazo incluye también los servicios que implementen `StoppingAsync` y `StoppedAsync`. Un worker que ignora el `stoppingToken` retrasa el apagado hasta agotarlo; el host y su configuración se explican en [Hosts y builders](../../../desarrollo-web/backend-dotnet/de-wpf-a-web/Hosts-y-Builders.md).
 
 ## Qué no se puede deshacer
 

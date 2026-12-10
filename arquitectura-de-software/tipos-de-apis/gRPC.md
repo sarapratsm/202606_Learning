@@ -166,7 +166,7 @@ Pedido 4711 del cliente 17: Paid, creado 2026-11-09 10:30:00Z
 
 Para desarrollo local sin certificado, el ejemplo usa `http://` con el puerto fijado en `launchSettings.json` (`http://localhost:5100`) y el endpoint en HTTP/2 sin TLS (`"Kestrel": { "EndpointDefaults": { "Protocols": "Http2" } }` en `appsettings.json`). En producción se usa `https://`.
 
-La autenticación de las llamadas (tokens en metadatos, certificados de cliente) no se trata aquí; véase [Autenticación y autorización](../../seguridad/autenticacion-y-autorizacion/README.md).
+La autenticación de las llamadas (tokens en metadatos, certificados de cliente) no se trata aquí; véase [Autenticación y autorización](../../seguridad/acceso/autenticacion-y-autorizacion/README.md).
 
 ## Los cuatro tipos de llamada
 

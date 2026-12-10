@@ -55,7 +55,7 @@ Hay dos formas, y la diferencia importa.
 await using var client = new ServiceBusClient(connectionString);
 ```
 
-Esa cadena contiene una clave compartida en texto plano. Es una credencial de larga duración que hay que rotar, custodiar y mantener fuera del repositorio (ver [Por qué los secretos no van a Git](../../seguridad/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md)).
+Esa cadena contiene una clave compartida en texto plano. Es una credencial de larga duración que hay que rotar, custodiar y mantener fuera del repositorio (ver [Por qué los secretos no van a Git](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md)).
 
 **Identidad gestionada** — lo correcto en producción dentro de Azure:
 

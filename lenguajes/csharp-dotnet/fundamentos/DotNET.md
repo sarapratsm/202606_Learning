@@ -22,7 +22,7 @@ Quien llega de aplicaciones de escritorio con «.NET Framework 4.8» debe tener 
 
 ## ¿Cuándo y para qué se usa?
 
-Es la base de cualquier aplicación C#: la API HTTP de una tienda online (`Tienda.Api`), un servicio en segundo plano que envía notificaciones, una herramienta de línea de comandos o una biblioteca compartida (`Tienda.Dominio`). El servidor web, la serialización, la inyección de dependencias o el acceso a datos que se usan encima ([ASP.NET Core](../../../desarrollo-web/de-wpf-a-web/ASP-NET-Core.md), Entity Framework Core) son bibliotecas que se apoyan en esta plataforma; no forman parte del runtime en sí.
+Es la base de cualquier aplicación C#: la API HTTP de una tienda online (`Tienda.Api`), un servicio en segundo plano que envía notificaciones, una herramienta de línea de comandos o una biblioteca compartida (`Tienda.Dominio`). El servidor web, la serialización, la inyección de dependencias o el acceso a datos que se usan encima ([ASP.NET Core](../../../desarrollo-web/backend-dotnet/de-wpf-a-web/ASP-NET-Core.md), Entity Framework Core) son bibliotecas que se apoyan en esta plataforma; no forman parte del runtime en sí.
 
 ## SDK, runtime y runtime de ASP.NET Core
 

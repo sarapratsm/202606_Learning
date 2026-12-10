@@ -301,12 +301,12 @@ Cómo se detecta lo obsoleto:
 
 Una memoria persistente es un almacén de datos sobre personas, con las mismas obligaciones que cualquier otro. Lo que no se guarda, por defecto:
 
-- **Secretos**: contraseñas, tokens, claves de API. Si acaban en memoria, acaban en cada prompt y en cada traza (ver [gestión de secretos](../../seguridad/gestion-de-secretos-en-desarrollo/README.md)).
+- **Secretos**: contraseñas, tokens, claves de API. Si acaban en memoria, acaban en cada prompt y en cada traza (ver [gestión de secretos](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md)).
 - **Datos de pago y de identificación directa** (tarjeta, IBAN, documento de identidad): ya viven en los sistemas que corresponden, y copiarlos a un fichero de memoria multiplica los lugares donde protegerlos.
 - **Inferencias sobre categorías sensibles** (salud, ideología, orientación): que el modelo las deduzca de una conversación no significa que deban conservarse.
 - **Datos de otras personas** mencionadas de pasada.
 
-Aviso, no asesoramiento legal: si los usuarios son personas en la Unión Europea, el RGPD (GDPR) aplica a los datos personales que la memoria almacene. Las ideas que se traducen en diseño son guardar solo lo necesario para la finalidad, poder **mostrar y borrar** lo guardado de una persona cuando lo pida, y no conservarlo indefinidamente. Esto último explica por qué el almacén tiene `olvidar_usuario` y caducidad, y por qué los hechos sustituidos no deben sobrevivir al borrado. Para el marco, ver [Datos personales y RGPD](../../seguridad/cookies-y-datos-personales/Datos-personales-RGPD.md); la decisión concreta de qué se puede guardar corresponde a quien responda legalmente del tratamiento.
+Aviso, no asesoramiento legal: si los usuarios son personas en la Unión Europea, el RGPD (GDPR) aplica a los datos personales que la memoria almacene. Las ideas que se traducen en diseño son guardar solo lo necesario para la finalidad, poder **mostrar y borrar** lo guardado de una persona cuando lo pida, y no conservarlo indefinidamente. Esto último explica por qué el almacén tiene `olvidar_usuario` y caducidad, y por qué los hechos sustituidos no deben sobrevivir al borrado. Para el marco, ver [Datos personales y RGPD](../../seguridad/privacidad-y-legal/cookies-y-datos-personales/Datos-personales-RGPD.md); la decisión concreta de qué se puede guardar corresponde a quien responda legalmente del tratamiento.
 
 Otro aislamiento: la memoria se consulta **siempre filtrada por usuario**. Recuperar sin filtro por `usuario` mezcla clientes, que es una fuga de datos, no un fallo funcional.
 

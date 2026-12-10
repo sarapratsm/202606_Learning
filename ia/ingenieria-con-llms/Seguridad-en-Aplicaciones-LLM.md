@@ -141,7 +141,7 @@ prompt = (f"Cliente con {cliente.num_pedidos} pedidos, antigüedad "
 
 **Asume que tu *prompt* de sistema es público.** Se puede extraer con paciencia suficiente, así que no debe contener credenciales, endpoints internos, lógica de precios que no quieras revelar ni nada cuyo valor dependa de estar oculto. Si algo no puede ser público, no va en el *prompt*.
 
-**Y los secretos nunca van en el contexto.** Ni en el `system`, ni en un mensaje, ni «temporalmente para que pueda llamar a la API». Quedan registrados en el historial de la conversación, aparecen en los resúmenes de compactación y son recuperables. La forma correcta de que un agente use una credencial es que la credencial esté en tu código —que ejecuta la herramienta— y nunca en el texto que ve el modelo (ver [Secretos en llamadas salientes](../../seguridad/secretos-en-llamadas-salientes/README.md)).
+**Y los secretos nunca van en el contexto.** Ni en el `system`, ni en un mensaje, ni «temporalmente para que pueda llamar a la API». Quedan registrados en el historial de la conversación, aparecen en los resúmenes de compactación y son recuperables. La forma correcta de que un agente use una credencial es que la credencial esté en tu código —que ejecuta la herramienta— y nunca en el texto que ve el modelo (ver [Secretos en llamadas salientes](../../seguridad/secretos/secretos-en-llamadas-salientes/README.md)).
 
 ---
 

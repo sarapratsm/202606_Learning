@@ -223,7 +223,7 @@ Aquí se equivoca mucha gente al creer que el algoritmo la salva. Un OTP guardad
 
 ## Cuándo NO aplica este criterio
 
-**Los tokens firmados no entran.** Un [JWT](../autenticacion-y-autorizacion/JWT.md) no se guarda en la base de datos ni se hashea: lleva sus datos dentro y se verifica comprobando su firma con la clave del servidor. No hay ninguna fila que buscar, así que la pregunta de la entropía no se le puede hacer. Este criterio es para tokens **opacos**, que son los que existen como fila en una tabla; la comparación entre los dos modelos está en [Sesiones vs Tokens](../autenticacion-y-autorizacion/Sesiones-vs-Tokens.md) y [Tokens opacos de sesión](../autenticacion-y-autorizacion/Tokens-Opacos.md).
+**Los tokens firmados no entran.** Un [JWT](../acceso/autenticacion-y-autorizacion/JWT.md) no se guarda en la base de datos ni se hashea: lleva sus datos dentro y se verifica comprobando su firma con la clave del servidor. No hay ninguna fila que buscar, así que la pregunta de la entropía no se le puede hacer. Este criterio es para tokens **opacos**, que son los que existen como fila en una tabla; la comparación entre los dos modelos está en [Sesiones vs Tokens](../acceso/autenticacion-y-autorizacion/Sesiones-vs-Tokens.md) y [Tokens opacos de sesión](../acceso/autenticacion-y-autorizacion/Tokens-Opacos.md).
 
 **Y el hash no sustituye al resto de las defensas.** Elegir bien el algoritmo protege el secreto *almacenado*, y nada más. Siguen haciendo falta:
 
@@ -263,7 +263,7 @@ Aquí se equivoca mucha gente al creer que el algoritmo la salva. Un OTP guardad
 
 - [Demo interactiva de zxcvbn](https://lowe.github.io/tryzxcvbn/) — escribe una contraseña y te dice cuántas conjeturas necesitaría un atacante y cómo la ha descompuesto (palabra de diccionario, año, sustitución de letras por símbolos). Es la forma más rápida de entender qué significa «bits **efectivos**»: prueba `Verano2024!` y luego `q7#Lm2$xR9!vB4` y compara las cifras.
 - [haveibeenpwned.com/Passwords](https://haveibeenpwned.com/Passwords) — busca una contraseña entre los cientos de millones ya filtradas y te dice cuántas veces aparece. Sirve para ver que el diccionario del atacante no es hipotético: existe, está publicado y se descarga.
-- [Colección de autenticación y autorización](../autenticacion-y-autorizacion/README.md) — el ciclo de vida completo de las sesiones y los tokens: emisión, renovación, revocación y la elección entre modelo opaco y firmado. Esta ficha decide cómo se guardan; esa colección decide cómo se gestionan.
+- [Colección de autenticación y autorización](../acceso/autenticacion-y-autorizacion/README.md) — el ciclo de vida completo de las sesiones y los tokens: emisión, renovación, revocación y la elección entre modelo opaco y firmado. Esta ficha decide cómo se guardan; esa colección decide cómo se gestionan.
 
 ---
 

@@ -66,4 +66,4 @@ Patrones concretos que aparecen al montar el CI/CD de un proyecto de verdad. Req
 
 ---
 
-> ¿Quieres ver cómo encaja esto con el resto del stack? Echa un vistazo a las guías de [Docker](../docker/README.md) y de [React y su ecosistema](../../desarrollo-web/frontend-react/README.md) de esta misma colección de aprendizaje.
+> ¿Quieres ver cómo encaja esto con el resto del stack? Echa un vistazo a las guías de [Docker](../docker/README.md) y de [React y su ecosistema](../../desarrollo-web/frontend/frontend-react/README.md) de esta misma colección de aprendizaje.

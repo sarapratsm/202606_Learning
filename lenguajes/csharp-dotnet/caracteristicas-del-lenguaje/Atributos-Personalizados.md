@@ -277,7 +277,7 @@ Con un contador estático incrementado en el constructor del atributo, enumerar 
 
 ### Consecuencia: lo dinámico no cabe en el atributo
 
-Si la regla depende de algo que solo se conoce en ejecución (la hora, un valor de base de datos, el importe de un pedido), el atributo no llega. El patrón es repartir el trabajo: el atributo lleva un nombre o clave fija y el procesador resuelve el valor en ejecución. En ASP.NET Core eso son las *policies*: `[Authorize(Policy = "...")]` lleva solo el nombre (ver [`[Authorize]`](../../../desarrollo-web/asp-net-core/Authorize.md) y [RBAC y Claims](../../../seguridad/autenticacion-y-autorizacion/RBAC-y-Claims.md)).
+Si la regla depende de algo que solo se conoce en ejecución (la hora, un valor de base de datos, el importe de un pedido), el atributo no llega. El patrón es repartir el trabajo: el atributo lleva un nombre o clave fija y el procesador resuelve el valor en ejecución. En ASP.NET Core eso son las *policies*: `[Authorize(Policy = "...")]` lleva solo el nombre (ver [`[Authorize]`](../../../desarrollo-web/backend-dotnet/asp-net-core/Authorize.md) y [RBAC y Claims](../../../seguridad/acceso/autenticacion-y-autorizacion/RBAC-y-Claims.md)).
 
 ## El patrón marcador + procesador
 
@@ -466,7 +466,7 @@ Informe
 [FILTRO] metadato Auditable = (ninguno)
 ```
 
-`/productos` no dejó línea porque no lleva marca. Un atributo propio funciona como metadato de endpoint tanto puesto sobre la lambda como pasado a `WithMetadata`; en controladores se pone sobre la acción o el controlador y se lee desde un `IActionFilter` con `context.ActionDescriptor.EndpointMetadata`. El detalle del enrutado y el pipeline está en [Routing y Middleware](../../../desarrollo-web/de-wpf-a-web/Routing-y-Middleware.md) y en la [colección de ASP.NET Core](../../../desarrollo-web/asp-net-core/README.md). La forma con `GetEndpoint()` y `Metadata.GetMetadata<T>()` se ejecutó en .NET 10; la variante de controladores con `EndpointMetadata` no se ejecutó.
+`/productos` no dejó línea porque no lleva marca. Un atributo propio funciona como metadato de endpoint tanto puesto sobre la lambda como pasado a `WithMetadata`; en controladores se pone sobre la acción o el controlador y se lee desde un `IActionFilter` con `context.ActionDescriptor.EndpointMetadata`. El detalle del enrutado y el pipeline está en [Routing y Middleware](../../../desarrollo-web/backend-dotnet/de-wpf-a-web/Routing-y-Middleware.md) y en la [colección de ASP.NET Core](../../../desarrollo-web/backend-dotnet/asp-net-core/README.md). La forma con `GetEndpoint()` y `Metadata.GetMetadata<T>()` se ejecutó en .NET 10; la variante de controladores con `EndpointMetadata` no se ejecutó.
 
 ## Atributos genéricos
 

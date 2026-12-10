@@ -69,4 +69,4 @@ Referencia rápida con el ejemplo de la tienda. La columna «Referencia a» es l
 
 ---
 
-> Guías relacionadas: [Patrones de diseño](../patrones-de-diseno/README.md) (Repositorios, Result Pattern, Value Objects, MediatR) y [De C# WPF a C# para web](../../desarrollo-web/de-wpf-a-web/README.md).
+> Guías relacionadas: [Patrones de diseño](../patrones-de-diseno/README.md) (Repositorios, Result Pattern, Value Objects, MediatR) y [De C# WPF a C# para web](../../desarrollo-web/backend-dotnet/de-wpf-a-web/README.md).

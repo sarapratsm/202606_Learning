@@ -174,7 +174,7 @@ services:
       - /srv/env/tienda.env
 ```
 
-Y en cualquier caso, `chmod 600` sobre ese fichero para que solo su propietario lo lea. Sobre por qué esos ficheros nunca deben llegar al repositorio, la colección de seguridad lo cubre en [Por qué los secretos no van a Git](../../seguridad/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
+Y en cualquier caso, `chmod 600` sobre ese fichero para que solo su propietario lo lea. Sobre por qué esos ficheros nunca deben llegar al repositorio, la colección de seguridad lo cubre en [Por qué los secretos no van a Git](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
 
 ## Copiar y restaurar un volumen con nombre
 

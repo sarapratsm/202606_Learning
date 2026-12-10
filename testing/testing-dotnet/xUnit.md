@@ -10,7 +10,7 @@ Sin un framework, «probar» es ejecutar la aplicación a mano y mirar si algo s
 
 xUnit se distingue de sus alternativas por una decisión de diseño: **crea una instancia nueva de la clase de test para cada test**. Un campo de instancia nunca se comparte entre dos tests, y no existen `[SetUp]` ni `[TearDown]`: la preparación es el constructor y la limpieza es `IDisposable.Dispose`. El aislamiento deja de ser una disciplina y pasa a ser el comportamiento por defecto.
 
-> Si vienes del frontend, xUnit es a .NET lo que Vitest o Jest son a TypeScript: [Vitest](../../desarrollo-web/frontend-react/Vitest.md) cumple el mismo papel de runner, aserciones y convenciones.
+> Si vienes del frontend, xUnit es a .NET lo que Vitest o Jest son a TypeScript: [Vitest](../../desarrollo-web/frontend/frontend-react/Vitest.md) cumple el mismo papel de runner, aserciones y convenciones.
 
 ## ¿Cuándo y para qué se usa?
 

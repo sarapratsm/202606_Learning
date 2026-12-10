@@ -62,4 +62,4 @@ El complemento de los tests de integración: aislar la lógica pura y medir qué
 
 ---
 
-> Para el ciclo de escribir primero el test, ver [TDD, BDD y SDD](../tdd-bdd-sdd/README.md); para los tests de navegador, [Playwright](../e2e/README.md). Quien viene del frontend tiene en [Vitest](../../desarrollo-web/frontend-react/Vitest.md) el equivalente de xUnit en TypeScript.
+> Para el ciclo de escribir primero el test, ver [TDD, BDD y SDD](../tdd-bdd-sdd/README.md); para los tests de navegador, [Playwright](../e2e/README.md). Quien viene del frontend tiene en [Vitest](../../desarrollo-web/frontend/frontend-react/Vitest.md) el equivalente de xUnit en TypeScript.

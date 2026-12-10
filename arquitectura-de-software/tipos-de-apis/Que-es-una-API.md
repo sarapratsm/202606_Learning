@@ -63,7 +63,7 @@ Línea por línea:
 | `ETag: "v3"` | Versión del recurso; sirve para cachear y para detectar cambios concurrentes |
 | Línea en blanco + JSON | **Cuerpo**: los datos. Las cabeceras terminan en la primera línea en blanco |
 
-Todo lo anterior es texto plano sobre HTTP; el detalle del protocolo está en [HTTP](../../desarrollo-web/de-wpf-a-web/HTTP.md). Desde C# la misma llamada es una línea:
+Todo lo anterior es texto plano sobre HTTP; el detalle del protocolo está en [HTTP](../../desarrollo-web/backend-dotnet/de-wpf-a-web/HTTP.md). Desde C# la misma llamada es una línea:
 
 ```csharp
 var order = await httpClient.GetFromJsonAsync<Order>("orders/4711");
@@ -89,7 +89,7 @@ WWW-Authenticate: Bearer
 {"type":"about:blank","title":"No autenticado","status":401,"detail":"Falta un token válido."}
 ```
 
-`401` significa «no sé quién eres»; `403` significa «sé quién eres y no tienes permiso». Las dos preguntas son independientes, y están desarrolladas en [Autenticación frente a autorización](../../seguridad/autenticacion-y-autorizacion/Autenticacion-vs-Autorizacion.md). Cuando la API actúa en nombre de un usuario ante terceros, el estándar es [OAuth 2.0](../../seguridad/autenticacion-y-autorizacion/OAuth2.md).
+`401` significa «no sé quién eres»; `403` significa «sé quién eres y no tienes permiso». Las dos preguntas son independientes, y están desarrolladas en [Autenticación frente a autorización](../../seguridad/acceso/autenticacion-y-autorizacion/Autenticacion-vs-Autorizacion.md). Cuando la API actúa en nombre de un usuario ante terceros, el estándar es [OAuth 2.0](../../seguridad/acceso/autenticacion-y-autorizacion/OAuth2.md).
 
 ### Errores
 

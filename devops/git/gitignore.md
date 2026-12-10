@@ -143,7 +143,7 @@ Quitar un secreto con `git rm --cached` no lo elimina del historial: cualquiera 
 2. Dejar de rastrear el archivo (el paso anterior) y reconfigurar el proyecto para leerlo de fuera del repositorio.
 3. Solo después, y si es necesario, reescribir el historial para borrarlo; es una operación invasiva que obliga a todo el equipo a volver a clonar.
 
-El razonamiento completo y las alternativas para gestionar secretos están en [Por qué los secretos no van a Git](../../seguridad/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
+El razonamiento completo y las alternativas para gestionar secretos están en [Por qué los secretos no van a Git](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
 
 ## Tres lugares donde ignorar, tres alcances
 

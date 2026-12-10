@@ -299,7 +299,7 @@ Mitigaciones: un único long poll por pantalla que reciba todos los tipos de eve
 
 Solo [WebSockets](WebSockets.md) y [SSE](Server-Sent-Events.md) mantienen una conexión que el servidor puede usar en cualquier momento; en long polling, entre una respuesta y la siguiente petición no hay canal.
 
-[SignalR](../../desarrollo-web/de-wpf-a-web/SignalR.md) lo usa como último recurso: intenta WebSockets, después SSE y, si ninguno funciona, long polling.
+[SignalR](../../desarrollo-web/backend-dotnet/de-wpf-a-web/SignalR.md) lo usa como último recurso: intenta WebSockets, después SSE y, si ninguno funciona, long polling.
 
 ## Cuándo no usarlo
 

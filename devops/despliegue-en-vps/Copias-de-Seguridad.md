@@ -130,7 +130,7 @@ source /srv/env/backup.env      # chmod 600, propietario root
 set +a
 ```
 
-`set -a` hace que todo lo que se defina a continuación se exporte como variable de entorno, y `set +a` lo desactiva. Y `/srv/env/backup.env` nunca entra en el repositorio, por los motivos que detalla [Por qué los secretos no van a Git](../../seguridad/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
+`set -a` hace que todo lo que se defina a continuación se exporte como variable de entorno, y `set +a` lo desactiva. Y `/srv/env/backup.env` nunca entra en el repositorio, por los motivos que detalla [Por qué los secretos no van a Git](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md).
 
 Dale permisos de ejecución y pruébalo a mano antes de automatizar nada:
 

@@ -338,7 +338,7 @@ HTTP/1.1 401 Unauthorized
 Content-Length: 0
 ```
 
-**No pongas un token largo (JWT, token de sesión) en la query string.** Las URLs acaban en registros de acceso del servidor y de los proxys, en el historial del navegador y en herramientas de monitorización, y viven tanto como el token. Un ticket de un solo uso, aleatorio y con caducidad de segundos no sirve de nada a quien lo encuentre después en un log. Sobre cookies y tokens en general: [Sesiones vs Tokens](../../seguridad/autenticacion-y-autorizacion/Sesiones-vs-Tokens.md).
+**No pongas un token largo (JWT, token de sesión) en la query string.** Las URLs acaban en registros de acceso del servidor y de los proxys, en el historial del navegador y en herramientas de monitorización, y viven tanto como el token. Un ticket de un solo uso, aleatorio y con caducidad de segundos no sirve de nada a quien lo encuentre después en un log. Sobre cookies y tokens en general: [Sesiones vs Tokens](../../seguridad/acceso/autenticacion-y-autorizacion/Sesiones-vs-Tokens.md).
 
 ### Comprobar el `Origin` (CSWSH)
 
@@ -368,7 +368,7 @@ if (origin != "" && !allowed.Contains(origin)) { ctx.Response.StatusCode = 403; 
 
 Una conexión WebSocket vive atada a **un** proceso y consume un socket y memoria durante toda su vida. Eso rompe la suposición de REST, donde cualquier instancia atiende cualquier petición.
 
-- **Difundir entre instancias.** Si la agente A está conectada a la instancia 1 y la B a la 2, el cambio de estado que llega a la 1 no llega a B. Hace falta un canal entre instancias (*backplane*): un pub/sub como Redis al que cada instancia se suscribe y desde el que reenvía a sus propios clientes. [SignalR](../../desarrollo-web/de-wpf-a-web/SignalR.md) trae backplanes ya hechos; con WebSocket puro lo escribes tú.
+- **Difundir entre instancias.** Si la agente A está conectada a la instancia 1 y la B a la 2, el cambio de estado que llega a la 1 no llega a B. Hace falta un canal entre instancias (*backplane*): un pub/sub como Redis al que cada instancia se suscribe y desde el que reenvía a sus propios clientes. [SignalR](../../desarrollo-web/backend-dotnet/de-wpf-a-web/SignalR.md) trae backplanes ya hechos; con WebSocket puro lo escribes tú.
 - **Afinidad de sesión (*sticky sessions*).** Una vez abierta, la conexión no cambia de instancia, así que el balanceador no necesita afinidad para WebSocket puro. Sí la necesita cualquier protocolo que repita varias peticiones HTTP para una sesión (fallback de SignalR, por ejemplo).
 - **Límites.** Cada conexión ocupa un descriptor de socket, búferes y el estado de aplicación, y los balanceadores y proxys tienen un máximo de conexiones y un timeout de inactividad. No hay una cifra universal de "conexiones por servidor": depende del tamaño de los búferes, del estado que guardes por cliente y de la frecuencia de mensajes. Se mide con una prueba de carga propia, abriendo conexiones hasta ver la memoria y la CPU del proceso.
 - **Reinicios.** Cada despliegue corta todas las conexiones: el cliente tiene que reconectar y resincronizar (sección anterior), y conviene cerrar con `1001` o un código propio para distinguirlo de un fallo.
@@ -388,7 +388,7 @@ Más detalle de cada alternativa en [Server-Sent Events](Server-Sent-Events.md) 
 
 ### WebSockets frente a SignalR
 
-WebSocket es el transporte; [SignalR](../../desarrollo-web/de-wpf-a-web/SignalR.md) es un framework de ASP.NET Core encima, con un protocolo de mensajes ya definido, llamadas a métodos, grupos de usuarios, reconexión y *fallback* a otros transportes. Si el servidor es .NET y el cliente es navegador o .NET, SignalR resuelve gran parte de lo anterior. WebSocket puro conviene cuando hay que hablar con clientes de otro ecosistema que ya usan el protocolo estándar, o se quiere el mínimo de piezas y control del formato.
+WebSocket es el transporte; [SignalR](../../desarrollo-web/backend-dotnet/de-wpf-a-web/SignalR.md) es un framework de ASP.NET Core encima, con un protocolo de mensajes ya definido, llamadas a métodos, grupos de usuarios, reconexión y *fallback* a otros transportes. Si el servidor es .NET y el cliente es navegador o .NET, SignalR resuelve gran parte de lo anterior. WebSocket puro conviene cuando hay que hablar con clientes de otro ecosistema que ya usan el protocolo estándar, o se quiere el mínimo de piezas y control del formato.
 
 ## Cuándo NO usar WebSockets
 

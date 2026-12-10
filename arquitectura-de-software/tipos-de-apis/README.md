@@ -88,4 +88,4 @@ Dos conceptos que no dependen del estilo técnico.
 
 ---
 
-> Antes o después de esta colección: [Contratos de API](../contratos-de-api/README.md) explica cómo escribir y mantener el contrato de una API REST, y [Clean Architecture](../clean-architecture/README.md) cómo organizar el backend que las sirve. Si se viene de escritorio, la guía de [transición de WPF a web](../../desarrollo-web/de-wpf-a-web/README.md) cubre la base.
+> Antes o después de esta colección: [Contratos de API](../contratos-de-api/README.md) explica cómo escribir y mantener el contrato de una API REST, y [Clean Architecture](../clean-architecture/README.md) cómo organizar el backend que las sirve. Si se viene de escritorio, la guía de [transición de WPF a web](../../desarrollo-web/backend-dotnet/de-wpf-a-web/README.md) cubre la base.

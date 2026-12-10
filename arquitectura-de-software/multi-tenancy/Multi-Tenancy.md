@@ -148,7 +148,7 @@ User (consultor@ejemplo.com)
  └── Membership → Tenant globex  (rol: Lector)
 ```
 
-Implica dos cosas: al iniciar sesión (o al cambiar de organización) hay que saber **en qué tenant** actúa la persona en ese momento, y los permisos son los de esa pertenencia, no los de la persona en abstracto. Cómo se refleja en el token y en la sesión se trata en [JWT](../../seguridad/autenticacion-y-autorizacion/JWT.md) y [RBAC y Claims](../../seguridad/autenticacion-y-autorizacion/RBAC-y-Claims.md).
+Implica dos cosas: al iniciar sesión (o al cambiar de organización) hay que saber **en qué tenant** actúa la persona en ese momento, y los permisos son los de esa pertenencia, no los de la persona en abstracto. Cómo se refleja en el token y en la sesión se trata en [JWT](../../seguridad/acceso/autenticacion-y-autorizacion/JWT.md) y [RBAC y Claims](../../seguridad/acceso/autenticacion-y-autorizacion/RBAC-y-Claims.md).
 
 Algunos productos usan «cuenta» u «organización» donde aquí se dice *tenant*; es el mismo concepto con otro nombre de cara al público. En la documentación de Azure aparece además otro uso: los *Microsoft Entra tenants* son directorios de identidad, un concepto distinto que la propia documentación nombra con el término completo para evitar la confusión.
 

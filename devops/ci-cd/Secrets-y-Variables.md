@@ -203,7 +203,7 @@ Orden de actuación:
 4. **Limpiar el historial** solo después, y como higiene, no como remedio. Reescribir la historia con `git filter-repo` y forzar el push no recupera nada de lo ya copiado.
 5. **Cerrar la causa**: ¿por qué llegó ahí? Un `.env` sin ignorar, un `echo` de depuración, una URL con la clave dentro.
 
-GitHub ofrece *secret scanning*, que busca credenciales conocidas en todo el historial del repositorio y abre una alerta cuando encuentra una; la respuesta recomendada es rotar de inmediato. La ficha [Por-Que-Los-Secretos-No-Van-A-Git.md](../../seguridad/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md) explica el problema de fondo.
+GitHub ofrece *secret scanning*, que busca credenciales conocidas en todo el historial del repositorio y abre una alerta cuando encuentra una; la respuesta recomendada es rotar de inmediato. La ficha [Por-Que-Los-Secretos-No-Van-A-Git.md](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/Por-Que-Los-Secretos-No-Van-A-Git.md) explica el problema de fondo.
 
 ## Errores frecuentes
 

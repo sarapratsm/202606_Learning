@@ -273,7 +273,7 @@ HTTP/1.1 400 Bad Request
 {"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"Cantidad":["The field Cantidad must be between 1 and 100."],"Producto":["The Producto field is required."]},"traceId":"..."}
 ```
 
-Con `{"producto":"Teclado","cantidad":2}` la respuesta es `200` y el mismo JSON. El detalle de estos atributos está en [Validación con DataAnnotations](../../../desarrollo-web/asp-net-core/Validacion-con-DataAnnotations.md), [ApiController](../../../desarrollo-web/asp-net-core/ApiController.md) y [Authorize](../../../desarrollo-web/asp-net-core/Authorize.md); el de `[Key]` y `[Column]`, en [Entity Framework Core](../../../bases-de-datos/acceso-a-datos-dotnet/Entity-Framework-Core.md). No se ejecutaron `[Authorize]`, `[Key]`, `[Column]` ni `[Fact]`.
+Con `{"producto":"Teclado","cantidad":2}` la respuesta es `200` y el mismo JSON. El detalle de estos atributos está en [Validación con DataAnnotations](../../../desarrollo-web/backend-dotnet/asp-net-core/Validacion-con-DataAnnotations.md), [ApiController](../../../desarrollo-web/backend-dotnet/asp-net-core/ApiController.md) y [Authorize](../../../desarrollo-web/backend-dotnet/asp-net-core/Authorize.md); el de `[Key]` y `[Column]`, en [Entity Framework Core](../../../bases-de-datos/acceso-a-datos-dotnet/Entity-Framework-Core.md). No se ejecutaron `[Authorize]`, `[Key]`, `[Column]` ni `[Fact]`.
 
 ## Un atributo no hace nada por sí solo
 

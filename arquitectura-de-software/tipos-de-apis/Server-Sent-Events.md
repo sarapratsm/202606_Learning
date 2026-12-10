@@ -275,7 +275,7 @@ Balanceadores y proxys cierran las conexiones que pasan un rato sin tráfico. La
 | `fetch` leyendo el flujo | `fetch(url, { headers })` y leer `response.body` con un lector de flujo | Se pierde la reconexión automática y `Last-Event-ID`: hay que reimplementarlos |
 | Ticket de un solo uso | Un `POST` autenticado devuelve un ticket de vida corta; se conecta con `?ticket=...` | El ticket viaja en la URL: debe caducar en segundos y valer una sola vez |
 
-Nunca pongas el token de acceso largo en la URL: acaba en registros de servidores y de proxys. Qué es una sesión, qué es un token y cuándo conviene cada uno está en [Sesiones vs Tokens](../../seguridad/autenticacion-y-autorizacion/Sesiones-vs-Tokens.md).
+Nunca pongas el token de acceso largo en la URL: acaba en registros de servidores y de proxys. Qué es una sesión, qué es un token y cuándo conviene cada uno está en [Sesiones vs Tokens](../../seguridad/acceso/autenticacion-y-autorizacion/Sesiones-vs-Tokens.md).
 
 ### Escalado
 

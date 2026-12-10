@@ -16,4 +16,4 @@ Cómo se construyen y se copian objetos en JavaScript moderno.
 
 ---
 
-> Para el JavaScript que maneja eventos del navegador: [Eventos del DOM](../../desarrollo-web/eventos-del-dom/README.md). Para el ecosistema frontend con TypeScript: [Stack frontend con React](../../desarrollo-web/frontend-react/README.md).
+> Para el JavaScript que maneja eventos del navegador: [Eventos del DOM](../../desarrollo-web/frontend/eventos-del-dom/README.md). Para el ecosistema frontend con TypeScript: [Stack frontend con React](../../desarrollo-web/frontend/frontend-react/README.md).

@@ -308,7 +308,7 @@ Al ser un protocolo de mensajería con cabeceras extensibles, SOAP admite una fa
 
 | Especificación | Qué aporta | Equivalente en REST |
 |---|---|---|
-| WS-Security | Firma y cifrado del mensaje y credenciales en la cabecera: la protección viaja con el mensaje, sobreviva o no el canal. | TLS protege el canal (punto a punto); tokens como [JWT](../../seguridad/autenticacion-y-autorizacion/JWT.md) autentican; no hay firma de mensaje estándar. |
+| WS-Security | Firma y cifrado del mensaje y credenciales en la cabecera: la protección viaja con el mensaje, sobreviva o no el canal. | TLS protege el canal (punto a punto); tokens como [JWT](../../seguridad/acceso/autenticacion-y-autorizacion/JWT.md) autentican; no hay firma de mensaje estándar. |
 | WS-ReliableMessaging | Entrega garantizada, sin duplicados y en orden, entre dos extremos, con acuses de recibo. | Reintentos con claves de idempotencia, o una cola de mensajes ([Mensajería asíncrona](../../devops/mensajeria-asincrona/Mensajeria-Asincrona.md)). |
 | WS-AtomicTransaction | Una transacción distribuida que abarca varios servicios con confirmación en dos fases. | Nada estándar; se evita con sagas y consistencia eventual. |
 

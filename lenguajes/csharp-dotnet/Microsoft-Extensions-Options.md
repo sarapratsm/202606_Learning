@@ -337,7 +337,7 @@ builder.Services.PostConfigure<PasarelaPagoOptions>("Stripe", o => o.Url = o.Url
 
 ## Secretos: la clave de la pasarela no va en el repositorio
 
-`appsettings.json` se versiona. Una `ApiKey` real en él termina en el historial de git para siempre. El patrón es dejar en el fichero versionado solo valores no sensibles, y proporcionar la clave por otra fuente: *user secrets* en desarrollo y variables de entorno (o un gestor de secretos) en producción. La gestión de secretos en profundidad está en [Gestión de secretos en desarrollo](../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+`appsettings.json` se versiona. Una `ApiKey` real en él termina en el historial de git para siempre. El patrón es dejar en el fichero versionado solo valores no sensibles, y proporcionar la clave por otra fuente: *user secrets* en desarrollo y variables de entorno (o un gestor de secretos) en producción. La gestión de secretos en profundidad está en [Gestión de secretos en desarrollo](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 La herramienta `dotnet user-secrets` viene con el SDK. Se ejecutó en la carpeta del proyecto de consola de la sección de fuentes de configuración:
 

@@ -214,7 +214,7 @@ public class Usuario
 }
 ```
 
-El tema completo —por qué los secretos no deben viajar y qué hacer si se filtran— está en [gestión de secretos](../../seguridad/gestion-de-secretos-en-desarrollo/README.md).
+El tema completo —por qué los secretos no deben viajar y qué hacer si se filtran— está en [gestión de secretos](../../seguridad/secretos/gestion-de-secretos-en-desarrollo/README.md).
 
 ## Cómo se consulta al final
 
