@@ -30,6 +30,7 @@ Colección personal de guías de tecnología en español, organizadas por catego
 - Fundamentos de C# y .NET (lenguaje, runtime, MSBuild y NuGet)
 - Características avanzadas del lenguaje (atributos y metaprogramación)
 - Características de JavaScript moderno (spread y propiedades abreviadas)
+- Programación de sistemas en C con POSIX (procesos, hilos y sockets; material de referencia en PDF)
 
 ### [Bases de datos](bases-de-datos/README.md)
 - PostgreSQL
@@ -101,7 +102,9 @@ Colección personal de guías de tecnología en español, organizadas por catego
 
 ## Otros contenidos del repositorio
 
-- [Configuración de Claude Code](claude/README.md): copia de la configuración personal (instrucciones, ajustes, línea de estado y memoria).
-- [Skill `crear-tutorial`](skills/crear-tutorial/SKILL.md): metodología para añadir nuevas guías a este repositorio.
-- [PENDIENTES.md](PENDIENTES.md): temas que aún no están escritos.
-- [REESCRITURA.md](REESCRITURA.md): documento de trabajo de la conversión de las colecciones al formato de guía completa.
+Lo que no son guías vive en [`_meta/`](_meta/), para que en la raíz solo queden las categorías:
+
+- [Configuración de Claude Code](_meta/claude/README.md): copia de la configuración personal (instrucciones, ajustes, línea de estado y memoria).
+- [Skill `crear-tutorial`](_meta/skills/crear-tutorial/SKILL.md): metodología para añadir nuevas guías a este repositorio.
+- [PENDIENTES.md](_meta/PENDIENTES.md): temas que aún no están escritos.
+- [REESCRITURA.md](_meta/REESCRITURA.md): documento de trabajo de la conversión de las colecciones al formato de guía completa.

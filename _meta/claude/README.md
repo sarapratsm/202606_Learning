@@ -8,13 +8,13 @@ Copia de la configuración personal de Claude Code. La skill `crear-tutorial` vi
 | `settings.example.json` | Base para `~/.claude/settings.json` (modelo, tema, interfaz y línea de estado) |
 | `statusline-command.sh` | `~/.claude/statusline-command.sh` |
 | `memory/` | `~/.claude/projects/<carpeta-del-proyecto>/memory/` (la carpeta se llama como la ruta del repositorio, con `-` en lugar de separadores) |
-| `../skills/crear-tutorial` | Enlace simbólico `~/.claude/skills/crear-tutorial` |
+| `../skills/crear-tutorial` | `~/.claude/skills/crear-tutorial` (copia o enlace simbólico) |
 
 Recrear el enlace de la skill:
 
 ```bash
 # Git Bash, con modo desarrollador de Windows activado o como administrador
-ln -s "$HOME/GitRepos/Learning/skills/crear-tutorial" "$HOME/.claude/skills/crear-tutorial"
+ln -s "$HOME/Documents/GitRepos/202606_Learning/_meta/skills/crear-tutorial" "$HOME/.claude/skills/crear-tutorial"
 ```
 
 ## Fuera de la copia
