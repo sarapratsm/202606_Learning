@@ -1,80 +1,86 @@
 # tailwind-merge
 
-**¿Qué es?** Una utilidad de TypeScript que fusiona clases de Tailwind CSS resolviendo conflictos automáticamente, asegurando que la última clase relevante siempre gane.
+## ¿Qué es?
 
----
+tailwind-merge es una función de utilidad (`twMerge`) que combina cadenas de clases de [Tailwind CSS](TailwindCSS.md) resolviendo los conflictos: cuando dos clases afectan a la misma propiedad CSS, conserva solo la última.
 
 ## ¿Por qué existe?
 
-Tailwind genera estilos mediante clases CSS atómicas: `p-4`, `text-red-500`, `bg-blue-200`. El problema surge cuando combinas clases de forma dinámica y dos clases afectan la misma propiedad CSS. Por ejemplo:
+En CSS, cuando dos clases fijan la misma propiedad, no gana la que aparece última en el atributo `class`, sino la que está definida después **en la hoja de estilos**. Con Tailwind ese orden lo decide la herramienta, no quien escribe el componente:
 
 ```tsx
-// Sin tailwind-merge: ambas clases llegan al DOM, pero solo una se aplica
-// según el orden en la hoja de estilos de Tailwind (no el orden en el string)
-const clase = "p-4 p-8"; // ¿cuál gana? No es predecible
+<div className="p-8 p-4">   {/* ¿8 o 4? Depende del orden interno de Tailwind, no de este atributo */}
 ```
 
-En backend C#/.NET esto sería análogo a tener dos llamadas a `builder.Services.AddSingleton<IServicio>()` con implementaciones distintas: solo una se registra, pero no está claro cuál sin leer el orden de arranque. `tailwind-merge` actúa como el equivalente a un sistema de registro explícito que garantiza qué implementación prevalece.
+Esto se convierte en un problema real con los componentes reutilizables: un `<Boton>` trae `px-4` y quien lo usa quiere `px-8` para un caso concreto. Si se concatenan las dos clases, el resultado depende del azar del orden interno.
 
----
+> Si vienes de C#: es como fusionar dos diccionarios de configuración donde las claves repetidas del segundo deben sustituir a las del primero. `twMerge` sabe qué clases son «la misma clave» (la misma propiedad CSS) aunque tengan nombres distintos.
 
 ## ¿Cuándo y para qué se usa?
 
-Aparece en cualquier componente React que construya clases CSS dinámicas de forma segura: un botón con variantes, una tarjeta de producto que cambia de estilo si está en oferta, o cualquier elemento cuya apariencia dependa de props. Se usa habitualmente en:
+En componentes reutilizables que aceptan clases desde fuera (`className`) para sobrescribir las suyas: botones, tarjetas, campos de formulario. Casi siempre a través de la función `cn`, que combina [clsx](clsx.md) con `twMerge` y es la convención de [shadcn/ui](shadcn-ui.md).
 
-- Componentes reutilizables (`Button`, `Card`, `Badge`) que aceptan props de estilo personalizadas.
-- Una función helper `cn()` (convention de facto) que combina `tailwind-merge` con `clsx` para gestionar clases condicionales.
+---
+
+## Uso básico
 
 ```ts
-// src/lib/utils.ts
+import { twMerge } from "tailwind-merge";
+
+twMerge("px-4 py-2 bg-blue-600", "px-8");   // "py-2 bg-blue-600 px-8"
+twMerge("text-sm text-lg");                  // "text-lg"
+twMerge("p-4", "px-8");                      // "p-4 px-8": px-8 sobrescribe solo el horizontal
+twMerge("hover:bg-blue-600", "bg-red-600");  // se conservan las dos: son estados distintos
+```
+
+Qué hace en cada caso: detecta el grupo de cada clase (*padding* horizontal, tamaño de letra, color de fondo), y si dos clases son del mismo grupo y del mismo prefijo, se queda con la última. Las que no chocan se conservan.
+
+## La función `cn`
+
+En la práctica, `twMerge` casi nunca se usa sola: se combina con `clsx`, que resuelve las clases condicionales, en un *helper* que suele vivir en `src/lib/utils.ts`:
+
+```ts
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
+export function cn(...entradas: ClassValue[]) {
+  return twMerge(clsx(entradas));
 }
 ```
 
+Y en un componente que permite sobrescribir sus clases:
+
 ```tsx
-// Uso en un componente
-<Button className={cn("bg-blue-500", isActive && "bg-green-500")} />
-// Resultado: "bg-green-500" — sin duplicados ni conflictos
+function TarjetaProducto({ producto, destacado, className }: TarjetaProductoProps) {
+  return (
+    <article className={cn("rounded-lg border bg-white p-4", destacado && "border-blue-600", className)}>
+      {producto.nombre}
+    </article>
+  );
+}
+
+<TarjetaProducto producto={teclado} className="p-6" />   // el p-6 sustituye al p-4
 ```
+
+`clsx` decide qué clases entran según las condiciones; `twMerge` decide cuál gana cuando chocan. El orden de los argumentos importa: lo que se pasa desde fuera (`className`) va al final para que tenga la última palabra.
 
 ---
 
-## Lo mínimo que necesitas saber
+## Errores frecuentes
 
-**1. `twMerge` resuelve conflictos por propiedad CSS, no por orden de string.**
+- **Una clase propia del tema no se fusiona** (`text-marca` y `text-lg` se tratan como el mismo grupo, o al revés): tailwind-merge conoce las clases estándar de Tailwind, pero no las que nacen de un tema personalizado con nombres ambiguos. Se le enseñan con `extendTailwindMerge`.
+- **Versión incompatible con Tailwind**: cada versión mayor de tailwind-merge corresponde a una de Tailwind (la 3.x, a Tailwind 4). Con la combinación equivocada, algunas clases nuevas no se reconocen.
 
-```ts
-twMerge("px-4 px-8")        // => "px-8"
-twMerge("text-sm text-lg")  // => "text-lg"
-```
+## Buenas prácticas avanzadas
 
-**2. Las clases sin conflicto se conservan todas.**
+- **Pon `className` siempre el último en `cn`.** Es lo que hace que un componente sea sobrescribible de forma predecible: las clases del llamador ganan a las del componente. Si se pone antes, el componente gana siempre y la prop `className` engaña.
+- **No uses `twMerge` donde no hay conflicto posible.** Analiza cadenas en cada pintado y tiene un coste. En componentes que no reciben clases desde fuera, `clsx` basta. En listas muy largas, merece la pena medir.
+- **Configura los tokens propios del tema.** Si el proyecto define tamaños de letra o colores con nombres propios en `@theme`, añádelos con `extendTailwindMerge`; si no, `cn("text-titulo", "text-lg")` puede conservar las dos y el resultado vuelve a depender del orden de la hoja de estilos.
 
-```ts
-twMerge("p-4 font-bold text-red-500") // => "p-4 font-bold text-red-500"
-```
+## Documentación oficial
 
-**3. Se combina con `clsx` para manejar condicionales.**
-
-```ts
-cn("base-class", condicion && "extra-class", { "otro": activo })
-```
-
-**4. Versión en uso: `3.6.0`** — compatible con Tailwind v4.
+- [Repositorio de tailwind-merge](https://github.com/dcastil/tailwind-merge) — la documentación vive en la carpeta `docs/`: qué conflictos resuelve, la tabla de versiones compatibles con Tailwind y cómo configurarlo con `extendTailwindMerge`.
 
 ---
 
-## Lo que NO hace
-
-- **No genera CSS**: solo manipula strings de clases. El CSS lo sigue generando Tailwind.
-- **No valida** que las clases existan en tu configuración de Tailwind.
-- **No reemplaza a `clsx`**: son complementarios. `clsx` gestiona condiciones; `twMerge` resuelve conflictos.
-- **No afecta al backend**: es exclusivamente una herramienta de capa de presentación en el cliente.
-
----
-
-*En resumen: `tailwind-merge` es el árbitro que decide qué clase de Tailwind prevalece cuando dos clases pelean por la misma propiedad CSS, haciendo que los componentes reutilizables sean predecibles sin importar qué estilos les pasen desde fuera.*
+*En resumen: `twMerge` decide qué clase de Tailwind prevalece cuando dos se pelean por la misma propiedad, y junto con `clsx` en la función `cn` es lo que hace que un componente acepte clases desde fuera sin resultados impredecibles.*

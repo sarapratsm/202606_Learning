@@ -1,76 +1,83 @@
 # clsx
 
-**¿Qué es?** Una función de utilidad minimalista que combina nombres de clases CSS de forma condicional. Recibe cualquier combinación de strings, objetos y arrays, y devuelve un único string limpio con las clases resultantes.
+## ¿Qué es?
 
----
+clsx es una función de utilidad muy pequeña que construye una cadena de clases CSS a partir de condiciones. Recibe cualquier combinación de cadenas, objetos y *arrays*, descarta los valores falsos y devuelve las clases resultantes separadas por espacios.
 
 ## ¿Por qué existe?
 
-En React, las clases CSS se asignan como strings en el atributo `className`. El problema aparece cuando esas clases son dinámicas: dependiendo del estado del componente, necesitas incluir unas clases y excluir otras.
-
-Sin `clsx`, el código acaba así:
+En React, las clases se asignan como una cadena en `className`. Cuando dependen del estado del componente, construir esa cadena a mano acaba así:
 
 ```tsx
-className={"btn" + (isActive ? " btn--active" : "") + (isDisabled ? " btn--disabled" : "")}
+className={"tarjeta" + (seleccionada ? " tarjeta-seleccionada" : "") + (agotado ? " opacity-50" : "")}
 ```
 
-Esto es el equivalente frontend al encadenamiento manual de strings en C# para construir una query SQL en lugar de usar un query builder. Funciona, pero es ilegible y propenso a errores (espacios de más, clases vacías, etc.).
+Funciona, pero es ilegible, fácil de romper (un espacio de menos y dos clases se pegan) y deja cadenas vacías o `undefined` por el camino. clsx sustituye la concatenación por una declaración de qué clases van con qué condición.
 
-`clsx` actúa como ese query builder: tú declaras las condiciones, él construye el string final.
-
----
+> Si vienes de C#: es como `string.Join(" ", clases.Where(c => c.Condicion).Select(c => c.Nombre))` empaquetado en una función de una línea.
 
 ## ¿Cuándo y para qué se usa?
 
-Aparece en cualquier componente que tenga más de una variante visual: un botón que cambia de color según su estado (primario, deshabilitado, cargando), una tarjeta de producto que se resalta si está en oferta, o un elemento de lista que cambia de estilo si está seleccionado.
+En cualquier componente con más de un aspecto según su estado: una tarjeta de producto resaltada si está seleccionada y atenuada si está agotada, un botón con estado de carga, un elemento de menú activo. En proyectos con [Tailwind CSS](TailwindCSS.md) se usa casi siempre dentro de la función `cn`, junto con [tailwind-merge](tailwind-merge.md).
 
 ---
 
-## Lo mínimo que necesitas saber
-
-**1. Uso básico: combinar clases fijas y condicionales**
+## Uso
 
 ```tsx
-import clsx from 'clsx';
+import clsx from "clsx";
 
-const clase = clsx('btn', isActive && 'btn--active', isDisabled && 'btn--disabled');
-// Resultado si isActive=true, isDisabled=false: "btn btn--active"
+function TarjetaProducto({ producto, seleccionada }: { producto: Producto; seleccionada: boolean }) {
+  const agotado = producto.stock === 0;
+  return (
+    <article
+      className={clsx(
+        "rounded-lg border p-4",               // siempre
+        seleccionada && "border-blue-600",     // solo si seleccionada
+        { "opacity-50": agotado, "cursor-not-allowed": agotado }   // forma de objeto
+      )}
+    >
+      {producto.nombre}
+    </article>
+  );
+}
 ```
 
-**2. Sintaxis con objeto (más legible para múltiples condiciones)**
+Qué devuelve para un producto seleccionado y con stock: `"rounded-lg border p-4 border-blue-600"`. Las formas que acepta se pueden mezclar:
 
-```tsx
-const clase = clsx({
-  'btn--active': isActive,
-  'btn--disabled': isDisabled,
-  'btn--loading': isLoading,
-});
+| Forma | Ejemplo | Incluye la clase si... |
+|---|---|---|
+| Cadena | `"p-4"` | Siempre |
+| Condición `&&` | `seleccionada && "border-blue-600"` | La condición es verdadera |
+| Objeto | `{ "opacity-50": agotado }` | El valor de la clave es verdadero |
+| *Array* | `["p-4", activa && "font-bold"]` | Según sus elementos, recursivamente |
+
+Los valores `false`, `null`, `undefined`, `0` y la cadena vacía se ignoran, así que no hace falta filtrarlos.
+
+## clsx y tailwind-merge: dos papeles distintos
+
+clsx no sabe nada de Tailwind: si recibe `"p-4"` y `"p-8"`, devuelve las dos. Resolver ese conflicto es trabajo de `twMerge`. Por eso, en proyectos con Tailwind, las dos se combinan en la función `cn`:
+
+```ts
+export function cn(...entradas: ClassValue[]) {
+  return twMerge(clsx(entradas));
+}
 ```
 
-**3. Ignorar valores falsy automáticamente**
-
-`clsx` ignora `false`, `null`, `undefined` y `0`. No necesitas guardar nada de eso.
-
-```tsx
-clsx('base', false, null, undefined, 'visible');
-// Resultado: "base visible"
-```
-
-**4. Combinación libre de formatos**
-
-```tsx
-clsx('fixed', ['top-0', 'w-full'], { 'bg-red-500': hasError });
-```
+clsx decide qué clases entran; tailwind-merge, cuál gana cuando chocan.
 
 ---
 
-## Lo que NO hace
+## Buenas prácticas avanzadas
 
-- **No aplica estilos**: solo genera strings de clases. El trabajo real lo hace CSS o Tailwind.
-- **No valida** que las clases existan en tu hoja de estilos.
-- **No reemplaza a CSS-in-JS** (como styled-components): son herramientas con propósitos distintos.
-- **No tiene lógica de theming**: si necesitas tokens de diseño o variables de tema, eso es responsabilidad de otra capa.
+- **Usa la forma de objeto cuando una condición activa varias clases.** `{ "opacity-50 cursor-not-allowed": agotado }` agrupa todo lo que significa «agotado» en una línea, y al leerla se entiende el estado, no solo la clase.
+- **No construyas nombres de clase con plantillas dentro de clsx.** `` clsx(`bg-${color}-600`) `` produce una cadena correcta, pero Tailwind no la ve entera en el código y no genera su CSS. Las clases tienen que aparecer completas, por ejemplo en un objeto que mapee cada color a su clase.
+- **Elige entre `clsx` y `clsx/lite`.** La variante `lite` solo acepta cadenas y es aún más pequeña; encaja en código donde todas las condiciones se expresan con `&&`. La diferencia de tamaño es mínima, así que lo importante es ser consistente en el proyecto.
+
+## Documentación oficial
+
+- [Repositorio de clsx](https://github.com/lukeed/clsx) — el README completo cabe en una pantalla: las formas de entrada admitidas y la variante `lite`.
 
 ---
 
-*En resumen: `clsx` es una pequeña función de una sola responsabilidad que mantiene el código de clases CSS legible cuando la UI tiene estados dinámicos — el principio de responsabilidad única aplicado a la capa de presentación.*
+*En resumen: clsx convierte la concatenación de clases condicionales en una declaración legible que descarta lo falso por sí sola; en proyectos con Tailwind, va siempre de la mano de tailwind-merge dentro de `cn`.*

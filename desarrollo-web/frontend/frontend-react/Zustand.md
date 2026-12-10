@@ -1,79 +1,120 @@
 # Zustand
 
-**¿Qué es?** Una librería minimalista para gestionar estado global en aplicaciones React. Permite que distintos componentes lean y modifiquen datos compartidos sin pasárselos manualmente de uno a otro.
+## ¿Qué es?
 
----
+Zustand es una librería pequeña para gestionar **estado global** en aplicaciones React: un almacén (*store*) fuera del árbol de componentes que cualquier componente puede leer y modificar, sin pasar los datos de padre a hijo ni envolver la aplicación en proveedores.
 
 ## ¿Por qué existe?
 
-En React, los datos fluyen de componentes padre a hijos mediante `props`. Cuando varios componentes alejados en el árbol necesitan el mismo dato, tienes que "perforar" ese dato por múltiples niveles intermedios — un antipatrón conocido como *prop drilling*.
+En React los datos bajan de padres a hijos por props ([React](React.md)). Cuando dos componentes alejados en el árbol necesitan el mismo dato —la cabecera y la página de pago, ambos con el carrito—, hay que subir el estado al antepasado común y pasarlo nivel a nivel por componentes que no lo usan (*prop drilling*). React trae `Context` para evitarlo, pero cada cambio en un contexto vuelve a pintar a todos sus consumidores.
 
-La analogía en .NET: imagina que para leer un valor de configuración desde un servicio profundo, en lugar de inyectarlo con `IOptions<T>`, tuvieras que pasarlo a mano por cada constructor del camino. Zustand es el equivalente frontend del contenedor de dependencias — un lugar centralizado donde cualquier componente puede leer o escribir estado sin intermediarios.
+Zustand guarda el estado fuera de React y permite que cada componente se suscriba solo a la parte que le interesa: se vuelve a pintar únicamente si esa parte cambia.
 
----
+> Si vienes de .NET: un *store* de Zustand es como un servicio *singleton* con estado, inyectado donde se necesita, que además avisa a la interfaz cuando cambia. Algo así como un `ViewModel` compartido por varias vistas de WPF.
 
 ## ¿Cuándo y para qué se usa?
 
-Aparece en aplicaciones React donde varias partes de la interfaz, alejadas entre sí en el árbol de componentes, necesitan leer o modificar el mismo dato: la sesión del usuario autenticado, los filtros activos de un listado, el contenido de un carrito de compra en una tienda online, o notificaciones en tiempo real que debe reflejar tanto la cabecera como un panel lateral. Los stores suelen agruparse en una carpeta como `src/stores/` y se consumen directamente desde los componentes que los necesitan, sin pasarlos por `props`.
+Para **estado de la interfaz** que comparten componentes alejados: el carrito de la compra, los filtros activos del catálogo, si el menú lateral está abierto, las preferencias de visualización.
+
+**No** se usa para los datos que vienen del servidor (la lista de productos, el detalle de un pedido): eso es caché del servidor y se gestiona con [TanStack Query](TanStackQuery.md). Esa separación es la decisión de diseño más importante del estado en React.
 
 ---
 
-## Lo mínimo que necesitas saber
+## Crear un store
 
-**1. Crear un store**
+Un *store* se crea con `create`, que recibe una función con el estado inicial y las acciones que lo modifican:
 
 ```ts
-// stores/userStore.ts
-import { create } from 'zustand'
+// src/stores/carrito.ts
+import { create } from "zustand";
 
-interface UserStore {
-  name: string
-  setName: (name: string) => void
+interface LineaCarrito { productoId: number; nombre: string; precio: number; cantidad: number }
+
+interface CarritoState {
+  lineas: LineaCarrito[];
+  anadir: (producto: Producto) => void;
+  quitar: (productoId: number) => void;
+  vaciar: () => void;
 }
 
-export const useUserStore = create<UserStore>((set) => ({
-  name: '',
-  setName: (name) => set({ name }),
-}))
+export const useCarrito = create<CarritoState>()((set) => ({
+  lineas: [],
+  anadir: (producto) =>
+    set((estado) => {
+      const existente = estado.lineas.find((l) => l.productoId === producto.id);
+      return {
+        lineas: existente
+          ? estado.lineas.map((l) => (l.productoId === producto.id ? { ...l, cantidad: l.cantidad + 1 } : l))
+          : [...estado.lineas, { productoId: producto.id, nombre: producto.nombre, precio: producto.precio, cantidad: 1 }],
+      };
+    }),
+  quitar: (productoId) => set((estado) => ({ lineas: estado.lineas.filter((l) => l.productoId !== productoId) })),
+  vaciar: () => set({ lineas: [] }),
+}));
 ```
 
-**2. Leer estado en un componente**
+`set` funciona como el `set...` de `useState`: recibe el estado nuevo (o una función que lo calcula a partir del anterior) y se **fusiona** con el actual. Igual que en React, el estado no se modifica, se sustituye (los `map` y el operador `...` crean objetos nuevos).
+
+## Leer con selectores
+
+El *store* es un *hook*. Se le pasa un **selector**, una función que extrae la parte del estado que el componente necesita:
 
 ```tsx
-// components/Header.tsx
-import { useUserStore } from '@/stores/userStore'
+function IconoCarrito() {
+  const unidades = useCarrito((s) => s.lineas.reduce((total, l) => total + l.cantidad, 0));
+  return <span className="badge">{unidades}</span>;
+}
 
-export function Header() {
-  const name = useUserStore((state) => state.name)
-  return <h1>Hola, {name}</h1>
+function BotonAnadir({ producto }: { producto: Producto }) {
+  const anadir = useCarrito((s) => s.anadir);
+  return <Button onClick={() => anadir(producto)}>Añadir al carrito</Button>;
 }
 ```
 
-**3. Modificar estado desde otro componente**
+Qué pasa al pulsar «Añadir»: la acción actualiza `lineas`, Zustand vuelve a ejecutar los selectores de los componentes suscritos y solo repinta aquellos cuyo resultado ha cambiado. `IconoCarrito` se actualiza porque cambió el número de unidades; `BotonAnadir` no, porque la función `anadir` es la misma.
 
-```tsx
-const setName = useUserStore((state) => state.setName)
-setName('Ana')
+No hace falta ningún proveedor que envuelva la aplicación: el *store* existe en cuanto se importa.
+
+## Persistir en el navegador
+
+El *middleware* `persist` guarda el estado en `localStorage` y lo recupera al recargar, útil para el carrito:
+
+```ts
+import { persist } from "zustand/middleware";
+
+export const useCarrito = create<CarritoState>()(
+  persist(
+    (set) => ({ /* ...el mismo estado y acciones... */ }),
+    { name: "carrito", version: 1 }
+  )
+);
 ```
 
-**4. Selectores para evitar re-renders innecesarios**
-
-Selecciona solo lo que necesitas — el componente solo se re-renderiza si ese dato cambia, no si cambia cualquier cosa del store.
-
-```tsx
-const name = useUserStore((state) => state.name) // correcto
-const store = useUserStore()                      // evitar: suscribe a todo
-```
+`version` permite migrar los datos guardados cuando cambia la forma del estado, para no cargar un carrito con un formato antiguo.
 
 ---
 
-## Lo que NO hace
+## Errores frecuentes
 
-- **No persiste datos entre sesiones** por defecto (necesitas un middleware adicional para eso).
-- **No reemplaza la cache del servidor** — no gestiona datos que vienen de la API. Para eso existen librerías como React Query o SWR.
-- **No es un sistema de autenticación** — almacena los datos de sesión, pero la lógica de login vive en otro lugar.
-- **No necesita `Provider`** a diferencia de Redux o Context — el store es global por diseño.
+- **Un componente se repinta con cualquier cambio del *store***: se usa sin selector (`const estado = useCarrito()`), lo que suscribe a todo.
+- **Bucle infinito de pintado con un selector que devuelve un objeto nuevo** (`useCarrito((s) => ({ lineas: s.lineas, total: ... }))`): cada ejecución devuelve un objeto distinto, que Zustand interpreta como un cambio. Selecciona valores sueltos o usa `useShallow`.
+- **El estado persistido no coincide con el tipo actual**: cambió la forma del estado y no se subió `version` ni se escribió la migración.
+
+## Buenas prácticas avanzadas
+
+- **No guardes en Zustand lo que viene del servidor.** Copiar la lista de productos de la API a un *store* obliga a reimplementar a mano la caché, la invalidación y la recarga, y es la causa habitual de pantallas con datos viejos. Los datos del servidor, con TanStack Query; Zustand, para el estado que solo existe en el cliente.
+- **Selecciona lo mínimo, y deriva dentro del selector.** Un selector que devuelve exactamente el número que pinta el componente (como el total de unidades) es la forma de que solo se repinte cuando ese número cambia. Para varios valores a la vez, `useShallow` compara el resultado propiedad a propiedad.
+- **Pon la lógica en las acciones del *store*, no en los componentes.** `anadir(producto)` encapsula la regla de sumar cantidad si el producto ya estaba; si esa lógica vive en el componente, se duplica en cada botón que añade al carrito. Las acciones también se prueban sin pintar nada (`useCarrito.getState().anadir(...)`).
+- **Varios *stores* pequeños mejor que uno gigante.** Un *store* por dominio (carrito, filtros, interfaz) se entiende, se persiste y se prueba por separado. Un único *store* global acaba siendo el «objeto Dios» del *frontend*.
+
+## Documentación oficial
+
+- [Documentación de Zustand](https://zustand.docs.pmnd.rs/) — la guía de inicio, el uso con TypeScript (el doble paréntesis de `create<T>()(...)`) y los *middlewares* `persist`, `devtools` e `immer`.
+
+## Recursos didácticos
+
+- [TkDodo: Working with Zustand](https://tkdodo.eu/blog/working-with-zustand) — artículo de uno de los mantenedores de TanStack Query con los patrones recomendados: selectores atómicos, acciones separadas del estado y *stores* pequeños.
 
 ---
 
-*En resumen: Zustand es el lugar donde vive el estado del cliente que varios componentes necesitan compartir — sencillo de crear, sencillo de leer, y sin la ceremonia de otras soluciones más pesadas.*
+*En resumen: Zustand es un almacén global mínimo al que cada componente se suscribe con un selector para repintarse solo cuando cambia lo que usa — ideal para el estado de la interfaz que comparten partes lejanas, y equivocado para los datos del servidor.*

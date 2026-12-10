@@ -1,63 +1,113 @@
 # shadcn/ui
 
-**¿Qué es?** Una colección de componentes de interfaz de usuario listos para usar en React, construidos sobre Radix UI y estilizados con Tailwind CSS. No es una librería que instalas como dependencia: copias el código fuente directamente en tu proyecto.
+## ¿Qué es?
 
----
+shadcn/ui es una colección de componentes de interfaz para React (botones, diálogos, formularios, tablas, menús) construidos sobre [Radix UI](RadixUI.md) y estilados con [Tailwind CSS](TailwindCSS.md). No se instala como dependencia: una herramienta de línea de comandos **copia el código fuente** de cada componente en el proyecto, donde pasa a ser código propio.
 
 ## ¿Por qué existe?
 
-Construir componentes de UI accesibles desde cero es costoso y propenso a errores: gestión de foco, navegación por teclado, roles ARIA... todo eso ya está resuelto aquí.
+Las librerías de componentes tradicionales se instalan como paquete: rápidas de empezar, pero personalizarlas es pelear contra sus estilos, y cuando un componente no hace exactamente lo que hace falta, no hay forma limpia de cambiarlo. Construirlos desde cero, en cambio, obliga a resolver de nuevo la accesibilidad y el diseño de cada uno.
 
-La analogía en backend: imagina tener que implementar autenticación desde cero cada vez que creas un proyecto en .NET, cuando ya existe `Microsoft.AspNetCore.Identity`. shadcn/ui hace algo similar para los componentes visuales: te da una base sólida y probada, pero sin ocultarte el código. A diferencia de un paquete NuGet que vive en `node_modules`, el código de cada componente vive en tu repositorio y puedes modificarlo libremente.
+shadcn/ui toma un camino intermedio: da un punto de partida bien hecho (accesible gracias a Radix, coherente gracias a Tailwind) y lo entrega como código que se puede leer y modificar.
 
----
+> Si vienes de .NET: es como generar código con `dotnet new` o con el *scaffolding* de Visual Studio en lugar de referenciar un paquete NuGet. El resultado es tuyo: lo editas, lo versionas y no se actualiza solo.
 
 ## ¿Cuándo y para qué se usa?
 
-Aparece como base visual de aplicaciones React que necesitan una interfaz coherente y accesible sin construir cada componente desde cero: una tienda online, un panel de administración o un formulario de registro. Los elementos de interfaz reutilizables (botones, diálogos, tablas, formularios, menús) provienen de esta biblioteca. Los componentes suelen guardarse en una carpeta como `src/components/ui/` y se consumen desde las vistas y páginas de la aplicación.
+Como base visual de aplicaciones React que necesitan una interfaz coherente sin diseñar cada componente: paneles de administración, formularios, el catálogo de productos de esta colección. Los componentes quedan en `src/components/ui/` y se usan desde las pantallas como cualquier componente propio.
 
 ---
 
-## Lo mínimo que necesitas saber
+## Iniciar y añadir componentes
 
-**1. Los componentes son código tuyo.** Se generan con la CLI y quedan en tu proyecto:
+En un proyecto de [Vite](Vite.md) con Tailwind ya configurado:
 
 ```bash
-npx shadcn@latest add button
+pnpm dlx shadcn@latest init           # crea components.json, la función cn y las variables del tema
+pnpm dlx shadcn@latest add button dialog input
 ```
 
-Esto crea el archivo `components/ui/button.tsx` que puedes editar.
-
-**2. Se usan como cualquier componente React:**
+Qué hace `add button`: crea `src/components/ui/button.tsx` con el código del componente e instala sus dependencias (Radix, [class-variance-authority](class-variance-authority.md)). A partir de ahí, el fichero es del proyecto:
 
 ```tsx
 import { Button } from "@/components/ui/button";
 
-export function FormularioRegistro() {
-  return <Button variant="default">Guardar</Button>;
+<Button>Guardar</Button>
+<Button variant="destructive" size="sm">Borrar</Button>
+<Button variant="outline">Cancelar</Button>
+```
+
+`init` también crea `src/lib/utils.ts` con la función `cn` ([tailwind-merge](tailwind-merge.md) + [clsx](clsx.md)), que todos los componentes usan para combinar sus clases con las que reciben.
+
+## Qué hay dentro de un componente
+
+Abrir el fichero generado es la mejor forma de entender shadcn/ui. Un botón es, en esencia:
+
+```tsx
+const buttonVariants = cva("inline-flex items-center justify-center rounded-md text-sm font-medium ...", {
+  variants: {
+    variant: {
+      default: "bg-primary text-primary-foreground hover:bg-primary/90",
+      destructive: "bg-destructive text-white hover:bg-destructive/90",
+      outline: "border bg-background hover:bg-accent",
+    },
+    size: { default: "h-9 px-4", sm: "h-8 px-3", lg: "h-10 px-6" },
+  },
+  defaultVariants: { variant: "default", size: "default" },
+});
+
+function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
+  const Comp = asChild ? Slot : "button";
+  return <Comp className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }
 ```
 
-**3. Las variantes controlan el estilo.** Cada componente expone una prop `variant` y otras opciones predefinidas:
+Todas las piezas de esta colección aparecen juntas: variantes con CVA, clases de Tailwind, `cn` para que el `className` de fuera gane, y `asChild` de Radix para que el botón pueda renderizarse como un enlace.
 
-```tsx
-<Button variant="destructive">Eliminar</Button>
-<Button variant="outline" size="sm">Cancelar</Button>
+## El tema: variables CSS
+
+Los colores no están escritos en los componentes: usan nombres semánticos (`bg-primary`, `text-muted-foreground`, `border-destructive`) que apuntan a variables CSS definidas en el fichero de estilos:
+
+```css
+:root {
+  --primary: oklch(0.45 0.2 260);
+  --primary-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.58 0.22 27);
+}
+.dark {
+  --primary: oklch(0.7 0.15 260);
+}
 ```
 
-**4. Los componentes son accesibles por defecto.** El foco, los atajos de teclado y los atributos ARIA ya están gestionados internamente por Radix UI.
+Cambiar la identidad visual de toda la aplicación es cambiar esas variables. Y el modo oscuro es otro juego de valores bajo la clase `.dark`, sin tocar ningún componente.
 
-**5. La personalización va en el componente local.** Si necesitas ajustar estilos, editas directamente `components/ui/button.tsx`, no sobreescribes clases desde fuera.
+## Componentes compuestos: el formulario
 
----
-
-## Lo que NO hace
-
-- **No es un framework de estilos.** El sistema de estilos es Tailwind CSS; shadcn/ui lo usa, pero no lo reemplaza.
-- **No gestiona estado ni lógica de negocio.** Solo es UI: presentación, accesibilidad y estructura visual.
-- **No se actualiza como un paquete normal.** Como el código es tuyo, las actualizaciones son manuales componente a componente.
-- **No incluye iconos propios.** Para iconos, el proyecto usa una librería separada (habitualmente `lucide-react`).
+Algunos «componentes» de shadcn/ui son en realidad patrones que combinan varias librerías. El de formularios integra React Hook Form (estado y envío del formulario) con un esquema de validación (habitualmente Zod) y muestra los errores junto a cada campo con los estilos del tema. Al añadirlo, conviene leer su código para saber qué hace cada librería.
 
 ---
 
-*En resumen: shadcn/ui te da componentes de interfaz accesibles y editables que viven en tu código fuente, permitiendo construir la UI de tu aplicación de forma consistente y sin reinventar la rueda.*
+## Errores frecuentes
+
+- **`Cannot find module '@/components/ui/button'`**: falta el alias `@` en `tsconfig.json` y en `vite.config.ts`. La guía de instalación para Vite indica cómo configurarlo.
+- **Los componentes salen sin estilos**: el CSS con las variables del tema no se importa, o Tailwind no está configurado.
+- **Un componente actualizado con `add` pisa cambios propios**: la CLI sobrescribe el fichero. Revisa el *diff* antes de aceptarlo.
+
+## Buenas prácticas avanzadas
+
+- **Personaliza en el componente, no desde fuera.** Si todos los botones del proyecto deben tener otra forma, se cambia `button.tsx`; esa es la ventaja de tener el código. Repartir `className` correctores por cada uso reconstruye el problema de las librerías cerradas.
+- **Trata `components/ui/` como código de terceros que mantienes tú.** No se actualiza solo: anota qué componentes se han modificado y por qué, para poder comparar con versiones nuevas de shadcn/ui sin perder los cambios propios.
+- **Usa los colores semánticos del tema, nunca valores directos.** Un `bg-blue-600` dentro de un componente no cambia con el tema ni con el modo oscuro. Si falta un color semántico, añade la variable al tema.
+- **No añadas todos los componentes por si acaso.** Cada componente añade código y dependencias que hay que mantener. Se añaden cuando hacen falta, uno a uno.
+
+## Documentación oficial
+
+- [Documentación de shadcn/ui](https://ui.shadcn.com/docs) — la instalación para Vite, la lista de componentes con su código y ejemplos, y la página de *theming* con todas las variables del tema.
+
+## Recursos didácticos
+
+- [Bloques de shadcn/ui](https://ui.shadcn.com/blocks) — pantallas completas (paneles, formularios de inicio de sesión, tablas) construidas con los componentes, para ver cómo se combinan en una interfaz real.
+
+---
+
+*En resumen: shadcn/ui entrega componentes accesibles y coherentes como código propio — Radix para el comportamiento, Tailwind y CVA para el aspecto, variables CSS para el tema — y la regla es personalizarlos en su fichero, no desde fuera.*

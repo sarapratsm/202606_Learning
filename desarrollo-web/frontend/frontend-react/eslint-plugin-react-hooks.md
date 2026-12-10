@@ -1,69 +1,95 @@
 # eslint-plugin-react-hooks
 
-Plugin de ESLint que detecta automáticamente el uso incorrecto de los Hooks de React en tiempo de escritura, antes de que el error llegue a ejecución.
+## ¿Qué es?
 
----
+Es el plugin oficial de [ESLint](ESLint.md) del equipo de React que comprueba que los *hooks* (`useState`, `useEffect` y los propios) se usan según sus reglas. Detecta mientras se escribe los errores que, en ejecución, producen estado perdido, efectos con datos viejos o bucles de pintado.
 
 ## ¿Por qué existe?
 
-Los Hooks de React (como `useState` o `useEffect`) tienen reglas estrictas: solo pueden llamarse en el nivel raíz del componente, nunca dentro de condicionales, bucles o funciones anidadas. Si las rompes, React pierde el rastro del estado interno y el comportamiento es impredecible.
+React identifica cada *hook* de un componente por el **orden** en que se llama en cada pintado ([React](React.md)). Si un `useState` está dentro de un `if`, en un pintado se llama y en el siguiente no, y React asigna el estado al *hook* equivocado. Además, un `useEffect` que usa una variable sin declararla en su lista de dependencias sigue viendo el valor antiguo para siempre.
 
-**Analogía .NET:** imagina que tienes un método que solo puede llamarse desde el constructor de una clase, nunca desde un método privado ni dentro de un `if`. El compilador de C# te lo diría en tiempo de compilación. En JavaScript no hay compilador, así que este plugin hace ese trabajo: actúa como un analizador estático — similar a lo que hace Roslyn con sus `Diagnostic Analyzers` — pero para las reglas de Hooks.
+Ninguno de los dos errores lo detecta TypeScript: el código compila. Este plugin comprueba esas reglas en el análisis estático.
 
----
+> Si vienes de .NET: es un analizador de Roslyn escrito para una librería concreta, como los que vienen con algunos paquetes NuGet para avisar del mal uso de su API.
 
 ## ¿Cuándo y para qué se usa?
 
-Aparece en cualquier proyecto React que use Hooks, desde un formulario de registro sencillo hasta un panel de administración complejo. Se configura como parte de ESLint y se ejecuta automáticamente durante el desarrollo (en el editor) y en el pipeline de CI, impidiendo que código con Hooks mal usados llegue a la rama principal.
-
-No requiere ninguna acción manual: si tu editor tiene ESLint activo, verás los errores subrayados directamente en el archivo `.tsx`.
+En cualquier proyecto React con *hooks*, es decir, en todos los modernos. La plantilla de [Vite](Vite.md) lo incluye en `eslint.config.js`.
 
 ---
 
-## Lo mínimo que necesitas saber
+## Configuración
 
-**Regla 1 — `rules-of-hooks`:** los Hooks solo van en el nivel raíz del componente.
+```js
+// eslint.config.js
+import reactHooks from "eslint-plugin-react-hooks";
+
+export default defineConfig([
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [reactHooks.configs["recommended-latest"]],
+  },
+]);
+```
+
+El nombre exacto del preset ha cambiado entre versiones del plugin (`recommended`, `recommended-latest`, `flat.recommended`); la plantilla de Vite y el README de la versión instalada indican el vigente.
+
+## `rules-of-hooks`: los hooks, siempre al principio y siempre en el mismo orden
 
 ```tsx
-// MAL — Hook dentro de un condicional
-function MyComponent({ isReady }: { isReady: boolean }) {
-  if (isReady) {
-    const [count, setCount] = useState(0); // Error: Hook condicional
-  }
+// MAL: el hook depende de una condición
+function DetalleProducto({ producto }: { producto: Producto | null }) {
+  if (!producto) return <p>Sin producto</p>;
+  const [cantidad, setCantidad] = useState(1);   // error: se llama después de un return condicional
+  // ...
 }
 
-// BIEN
-function MyComponent({ isReady }: { isReady: boolean }) {
-  const [count, setCount] = useState(0);
-  if (!isReady) return null;
+// BIEN: los hooks primero, las condiciones después
+function DetalleProducto({ producto }: { producto: Producto | null }) {
+  const [cantidad, setCantidad] = useState(1);
+  if (!producto) return <p>Sin producto</p>;
+  // ...
 }
 ```
 
-**Regla 2 — `exhaustive-deps`:** el array de dependencias de `useEffect` debe incluir todas las variables externas que usa.
+Las reglas que comprueba: los *hooks* se llaman en el nivel superior de un componente o de otro *hook* (nunca dentro de `if`, bucles, funciones anidadas ni después de un `return` anticipado), y solo desde componentes o funciones cuyo nombre empieza por `use`.
+
+## `exhaustive-deps`: las dependencias completas
 
 ```tsx
-// MAL — falta userId en dependencias
-useEffect(() => {
-  fetchUser(userId);
-}, []); // Advertencia: userId no declarado como dependencia
+function DetalleProducto({ id }: { id: number }) {
+  const [producto, setProducto] = useState<Producto | null>(null);
 
-// BIEN
-useEffect(() => {
-  fetchUser(userId);
-}, [userId]);
+  useEffect(() => {
+    obtener<Producto>(`/api/productos/${id}`).then(setProducto);
+  }, []);   // aviso: React Hook useEffect has a missing dependency: 'id'
+}
 ```
 
-**Configuración habitual:** muchos proyectos activan estas reglas como `error` (no como `warn`), lo que bloquea la compilación si se incumplen.
+Sin `id` en la lista, el efecto se ejecuta solo al montar: al navegar del producto 1 al 2 sin desmontar el componente, se sigue mostrando el 1. Con `[id]`, se vuelve a pedir al cambiar. La regla también propone la corrección automática.
+
+## Reglas basadas en el React Compiler
+
+Las versiones recientes del plugin incorporan reglas que comparten análisis con el React Compiler y detectan otros patrones problemáticos: llamar a un `set...` durante el pintado, leer o escribir `ref.current` mientras se pinta, o modificar props y estado directamente. Aparecen en los presets recomendados aunque el proyecto no use el compilador.
 
 ---
 
-## Lo que NO hace
+## Errores frecuentes
 
-- No corrige los errores automáticamente (no es un formatter como Prettier).
-- No valida la lógica de negocio dentro de los Hooks, solo su estructura.
-- No afecta al código C#/.NET del backend en absoluto.
-- No es un sustituto de entender cómo funcionan los Hooks; solo avisa cuando las reglas se rompen.
+- **Añadir la dependencia que pide la regla provoca un bucle infinito**: la dependencia es un objeto o una función que se crea de nuevo en cada pintado. La solución es moverla dentro del efecto, fuera del componente, o estabilizarla; no desactivar la regla.
+- **La regla no detecta un *hook* propio**: su nombre no empieza por `use`.
+
+## Buenas prácticas avanzadas
+
+- **No desactives `exhaustive-deps` para «arreglar» un bucle.** Casi siempre el aviso señala un diseño mejorable: un valor que debería calcularse durante el pintado en lugar de en un efecto, o una función que debería vivir dentro del efecto. Un `eslint-disable` aquí suele esconder un error de datos viejos que aparecerá más tarde.
+- **Trata los avisos de dependencias como una pista de que quizá sobra el efecto.** Si la lista de dependencias crece sin control, probablemente el efecto está sincronizando estado con estado. La guía oficial «Quizás no necesites un efecto» describe los casos y sus alternativas; para pedir datos, [TanStack Query](TanStackQuery.md) sustituye al efecto entero.
+- **Ponlas en `error`, no en `warn`.** Un incumplimiento de `rules-of-hooks` es un error de ejecución seguro, no una cuestión de estilo. Dejarlo como aviso permite que llegue a la rama principal.
+
+## Documentación oficial
+
+- [react.dev: reglas de los hooks](https://es.react.dev/reference/rules/rules-of-hooks) — las reglas que comprueba el plugin y el porqué de cada una.
+- [react.dev: eslint-plugin-react-hooks](https://react.dev/reference/eslint-plugin-react-hooks) — la lista de reglas del plugin, incluidas las basadas en el React Compiler, con ejemplos.
 
 ---
 
-*En resumen: `eslint-plugin-react-hooks` es el guardián estático que evita los errores más comunes con Hooks de React, actuando como un analizador en tiempo de desarrollo para que los problemas aparezcan en tu editor y no en producción.*
+*En resumen: este plugin comprueba en el editor que los hooks se llaman siempre en el mismo orden y que los efectos declaran todo lo que usan, dos errores que compilan sin problema y que en ejecución producen estado perdido y datos viejos.*

@@ -1,97 +1,167 @@
-# TanStack Query (React Query)
+# TanStack Query
 
-**¿Qué es?** Una librería para React que gestiona el ciclo de vida completo de los datos que vienen del servidor: los pide, los guarda en caché, los sincroniza y los actualiza automáticamente.
+## ¿Qué es?
 
----
+TanStack Query (antes React Query) es una librería que gestiona el ciclo de vida de los **datos que vienen del servidor**: los pide, los guarda en una caché compartida, sabe cuándo están desactualizados, los vuelve a pedir en segundo plano y deja de mostrarlos viejos cuando se modifican. Cada componente declara qué datos necesita y la librería se encarga del resto.
 
 ## ¿Por qué existe?
 
-En el backend, cuando haces una llamada a base de datos, no repites la query en cada método que la necesita: usas caché, repositorios o servicios compartidos. En el frontend sin TanStack Query, cada componente que necesita datos hace su propio `fetch`, gestiona su propio estado de carga y error, y no sabe nada de lo que han pedido los demás componentes.
+Pedir datos con `useEffect` y `fetch` parece sencillo y deja sin resolver casi todo lo difícil ([React](React.md)): el estado de carga y de error en cada componente, dos componentes que piden lo mismo y lanzan dos peticiones, respuestas que llegan desordenadas, datos que se quedan viejos tras guardar un cambio, y nada de caché al volver a una pantalla.
 
-El resultado es peticiones duplicadas, estados inconsistentes y código lleno de `useEffect` + `useState` para cosas que deberían ser simples. TanStack Query resuelve exactamente eso: centraliza la gestión del dato remoto, igual que un servicio con caché en el backend.
+TanStack Query trata los datos del servidor como lo que son: una **caché** de algo que vive en otro sitio y puede cambiar. Centraliza esa caché y aplica reglas consistentes de cuándo pedir de nuevo.
 
----
+> Si vienes de .NET: es como un servicio con `IMemoryCache` delante del repositorio, compartido por toda la aplicación, que además sabe invalidar entradas cuando se escribe y avisa a la interfaz cuando llegan datos nuevos.
 
 ## ¿Cuándo y para qué se usa?
 
-Aparece en cualquier frontend React que consuma una API REST (construida en C#/.NET o cualquier otro backend). TanStack Query actúa como la capa que:
+En cualquier *frontend* React que consuma una API. En el catálogo de esta colección: la lista de productos, el detalle de un producto y el alta de uno nuevo, contra la [Web API](../../backend-dotnet/de-wpf-a-web/Web-API-y-REST.md) de `/api/productos`.
 
-- Llama a los endpoints del backend (productos, pedidos, usuarios...).
-- Guarda los resultados en caché para no repetir llamadas innecesarias.
-- Invalida y refresca la caché automáticamente cuando se crea o modifica un recurso.
-
-La configuración global vive en el punto de entrada de la app, y cada feature usa sus propios hooks de consulta.
+El estado que solo existe en el cliente (un filtro, un modal abierto, el carrito) no va aquí: va en `useState` o en [Zustand](Zustand.md).
 
 ---
 
-## Lo mínimo que necesitas saber
+## Puesta en marcha
 
-**1. `useQuery` — leer datos del servidor**
+```bash
+pnpm add @tanstack/react-query
+pnpm add -D @tanstack/react-query-devtools
+```
+
+Un `QueryClient` (la caché) se crea una vez y se pone a disposición de toda la aplicación:
 
 ```tsx
-const { data, isLoading, isError } = useQuery({
-  queryKey: ['products'],
-  queryFn: () => fetch('/api/products').then(res => res.json()),
+// main.tsx
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 60_000 } },
 });
+
+createRoot(document.getElementById("root")!).render(
+  <QueryClientProvider client={queryClient}>
+    <App />
+    <ReactQueryDevtools />
+  </QueryClientProvider>
+);
 ```
 
-`queryKey` es el identificador de caché. Si dos componentes usan la misma key, comparten el dato — solo se hace una petición.
+## Leer: `useQuery`
 
-**2. `useMutation` — escribir datos (POST, PUT, DELETE)**
+Una consulta tiene dos piezas: una **clave** (`queryKey`) que identifica el dato en la caché y una **función** (`queryFn`) que lo pide.
 
 ```tsx
-const mutation = useMutation({
-  mutationFn: (newProduct) => fetch('/api/products', { method: 'POST', body: JSON.stringify(newProduct) }),
-  onSuccess: () => queryClient.invalidateQueries({ queryKey: ['products'] }),
-});
+import { useQuery } from "@tanstack/react-query";
+
+async function obtenerProductos(): Promise<Producto[]> {
+  const respuesta = await fetch("/api/productos");
+  if (!respuesta.ok) throw new Error(`Error ${respuesta.status}`);
+  return respuesta.json();
+}
+
+function ListaProductos() {
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ["productos"],
+    queryFn: obtenerProductos,
+  });
+
+  if (isPending) return <p>Cargando...</p>;
+  if (isError) return <p>No se pudieron cargar los productos: {error.message}</p>;
+  return data.map((p) => <TarjetaProducto key={p.id} producto={p} />);
+}
 ```
 
-`invalidateQueries` es el equivalente a "marcar la caché como sucia" para que se recargue.
+Qué hace: la primera vez pide la lista y la guarda bajo la clave `["productos"]`. Si otro componente usa la misma clave, **comparte** el dato sin lanzar otra petición. Al volver a esta pantalla, muestra al instante lo que hay en caché y, si está desactualizado, lo refresca en segundo plano.
 
-**3. `QueryClient` — el contenedor central de caché**
+`fetch` no lanza excepción con un `404` o un `500`, por eso la función comprueba `respuesta.ok`: TanStack Query solo detecta el error si la función lanza o devuelve una promesa rechazada.
+
+## La clave es la lista de dependencias
+
+Todo lo que usa la `queryFn` tiene que estar en la `queryKey`, igual que las dependencias de un `useEffect`. Un detalle de producto:
 
 ```tsx
-const queryClient = new QueryClient();
-
-// En el punto de entrada:
-<QueryClientProvider client={queryClient}>
-  <App />
-</QueryClientProvider>
+function DetalleProducto({ id }: { id: number }) {
+  const { data } = useQuery({
+    queryKey: ["productos", id],
+    queryFn: () => obtener<Producto>(`/api/productos/${id}`),
+  });
+  // ...
+}
 ```
 
-Toda la app comparte este cliente. Es el equivalente a un servicio singleton en .NET.
+Al cambiar `id`, cambia la clave y se pide el producto nuevo. Si el `id` no estuviera en la clave, se seguiría mostrando el producto anterior. Estructurar las claves de lo general a lo específico (`["productos"]`, `["productos", id]`, `["productos", { categoria, pagina }]`) permite invalidarlas por grupos.
+
+## Fresco o desactualizado: `staleTime` y `gcTime`
+
+Las dos opciones que más cambian el comportamiento, y que más se confunden:
+
+| Opción | Por defecto | Qué decide |
+|---|---|---|
+| `staleTime` | `0` | Cuánto tiempo se considera **fresco** un dato. Mientras lo es, no se vuelve a pedir |
+| `gcTime` | 5 minutos | Cuánto tiempo se conserva en memoria un dato que **ningún componente usa** |
+
+Con `staleTime: 0`, cada vez que un componente se monta o la ventana recupera el foco, el dato se vuelve a pedir. Para un catálogo que cambia pocas veces al día, `staleTime: 60_000` (un minuto) elimina la mayoría de peticiones repetidas.
+
+## Escribir: `useMutation` e invalidación
+
+Las operaciones que modifican datos (`POST`, `PUT`, `DELETE`) son **mutaciones**. Al terminar, se **invalidan** las consultas afectadas para que se vuelvan a pedir:
+
+```tsx
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+function FormularioProducto() {
+  const queryClient = useQueryClient();
+
+  const crear = useMutation({
+    mutationFn: (entrada: { nombre: string; precio: number }) =>
+      fetch("/api/productos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entrada),
+      }).then((r) => {
+        if (!r.ok) throw new Error(`Error ${r.status}`);
+        return r.json() as Promise<Producto>;
+      }),
+    onSuccess: (producto) => {
+      queryClient.invalidateQueries({ queryKey: ["productos"] });
+      toast.success(`${producto.nombre} guardado`);
+    },
+  });
+
+  return (
+    <Button disabled={crear.isPending} onClick={() => crear.mutate({ nombre: "Ratón", precio: 24.5 })}>
+      {crear.isPending ? "Guardando..." : "Guardar"}
+    </Button>
+  );
+}
+```
+
+Qué pasa al guardar: se envía el `POST`; si va bien, `invalidateQueries` marca como desactualizadas todas las consultas cuya clave empieza por `"productos"` (la lista y los detalles) y las que estén en pantalla se vuelven a pedir. La lista muestra el producto nuevo sin código adicional. El aviso usa [sonner](sonner.md).
 
 ---
 
-## Lo que NO hace
+## Errores frecuentes
 
-- No es un cliente HTTP — necesitas `fetch`, `axios` u otro para hacer la petición real.
-- No gestiona estado de UI local (formularios, modales, toggles) — para eso existe el estado de React o Zustand.
-- No reemplaza al backend: no persiste datos, solo los sincroniza desde la API.
-
----
+- **Datos del filtro anterior al cambiar un filtro**: el valor del filtro no está en la `queryKey`.
+- **Peticiones constantes al cambiar de pestaña del navegador**: es `refetchOnWindowFocus` con `staleTime: 0`. Ajusta `staleTime` en lugar de desactivar el comportamiento.
+- **`No QueryClient set, use QueryClientProvider to set one`**: el componente está fuera del `QueryClientProvider`.
 
 ## Buenas prácticas avanzadas
 
-- **`staleTime` es la palanca que casi nadie toca** — por defecto vale `0`, así que cada dato se considera "viejo" al instante y TanStack Query lo re-consulta en cuanto el componente se vuelve a montar o la ventana recupera el foco. Ajusta `staleTime` al tiempo que un dato sigue siendo "suficientemente fresco" (p. ej. `staleTime: 60_000` para un catálogo que apenas cambia) y las peticiones redundantes desaparecen. No lo confundas con `gcTime` (antes `cacheTime`): `staleTime` decide *cuándo re-consultar*; `gcTime`, *cuándo tirar de memoria* una caché que ya nadie usa.
-- **La `queryKey` es tu array de dependencias** — todo valor que use la `queryFn` (un id, un filtro, una página) debe formar parte de la key, igual que las dependencias de un `useEffect`. Si filtras por `status` pero la key es `['products']` a secas, verás datos del filtro anterior. Estructura las keys de lo general a lo específico —`['products', { status, page }]`— para poder invalidarlas por grupos.
+- **No copies `data` a un `useState`.** Meter el resultado de `useQuery` en un estado local con un `useEffect` duplica la fuente de verdad y rompe la sincronización con la caché: la copia no se entera de las invalidaciones. Lee siempre de `data`, y para transformarlo usa la opción `select`.
+- **Agrupa las consultas en *hooks* o en fábricas de opciones.** Un `useProductos()` o un `productoQuery(id)` con la clave y la función juntas evita que cada componente escriba su propia clave (y que dos claves para el mismo dato se desincronicen). `queryOptions()` da además tipos para reutilizarlas en el *router* o en `prefetchQuery`.
+- **Actualizaciones optimistas solo donde se nota.** Para que marcar algo como favorito sea instantáneo, se actualiza la caché en `onMutate`, se guarda el valor anterior y se restaura en `onError`. Añade complejidad: resérvalo para acciones frecuentes y casi siempre exitosas, no para crear un pedido.
+- **Ajusta `staleTime` por tipo de dato, no globalmente a cero ni a infinito.** Un catálogo puede ser fresco un minuto; el stock de un producto en el carrito, segundos; la lista de países, horas. Es la palanca que más peticiones ahorra con menos código.
 
-```tsx
-useQuery({
-  queryKey: ['products', { status, page }],   // cada variable, en la key
-  queryFn: () => fetchProducts({ status, page }),
-});
-```
+## Documentación oficial
 
-- **Actualizaciones optimistas con rollback** — para una UI que responde al instante, actualiza la caché en `onMutate` antes de que el servidor conteste y guarda el valor previo; si la mutación falla, restáuralo en `onError`. Es lo que hace que marcar una tarea como completada se sienta inmediato sin esperar al *round-trip*.
-- **No copies `data` a un `useState`** — el antipatrón más común: meter el `data` de `useQuery` en un estado local con un `useEffect`. Eso duplica la fuente de verdad, rompe la sincronización de la caché y reintroduce justo el *boilerplate* que la librería elimina. Lee siempre desde `data`; si necesitas un dato derivado, usa la opción `select`.
-
----
+- [Documentación de TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview) — las guías de *Queries*, *Query Keys*, *Mutations* e *Invalidation* cubren el uso básico de consultas, claves, mutaciones e invalidación; «Important Defaults» explica los comportamientos que más sorprenden.
 
 ## Recursos didácticos
 
-La documentación oficial (<https://tanstack.com/query/latest>) es excelente y tiene ejemplos ejecutables. Instala **React Query Devtools** (`@tanstack/react-query-devtools`): un panel interactivo que muestra en vivo cada query, su estado (fresh/stale/fetching) y su contenido en caché — la mejor forma de *ver* qué hace la librería mientras desarrollas. Y el blog de TkDodo (Dominik Dorfmeister, mantenedor del proyecto) es la referencia de facto para patrones avanzados: <https://tkdodo.eu/blog/practical-react-query>.
+- [React Query Devtools](https://tanstack.com/query/latest/docs/framework/react/devtools) — el panel que se añadió en la puesta en marcha: muestra en vivo cada consulta, su estado (fresca, desactualizada, pidiendo) y su contenido. La forma más rápida de entender qué hace la librería.
+- [Blog de TkDodo: Practical React Query](https://tkdodo.eu/blog/practical-react-query) — la serie de artículos de uno de los mantenedores, referencia para claves, transformaciones y patrones avanzados.
 
 ---
 
-*En resumen: TanStack Query es la capa de caché y sincronización entre tu frontend React y la API .NET — evita peticiones duplicadas, mantiene los datos consistentes y elimina el boilerplate de `useEffect` para cargar datos.*
+*En resumen: TanStack Query trata los datos del servidor como una caché compartida — una clave por dato, reglas claras de cuándo está fresco y mutaciones que invalidan lo que cambian —, y elimina el `useEffect` con `fetch` y todos los problemas que no resolvía.*

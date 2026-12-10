@@ -2,75 +2,90 @@
 
 ## ¿Qué es?
 
-Una librería que añade matchers personalizados a Jest para hacer afirmaciones sobre el estado del DOM de forma legible y expresiva.
-
----
+jest-dom es una librería que añade a `expect` comprobaciones específicas para el DOM: `toBeInTheDocument`, `toBeDisabled`, `toHaveValue`, `toBeVisible` y otras. Funciona con [Vitest](Vitest.md) y con Jest, a pesar del nombre.
 
 ## ¿Por qué existe?
 
-Jest, por defecto, sabe comparar valores: números, strings, objetos. Pero cuando testeas una interfaz web necesitas preguntar cosas como "¿este botón está desactivado?" o "¿este elemento tiene este texto visible?". Sin `jest-dom`, tendrías que escribir assertions torpes accediendo a propiedades del DOM manualmente.
+Las comprobaciones genéricas saben comparar valores, pero no hablan el idioma de una interfaz. Comprobar que un botón está desactivado sin jest-dom obliga a leer propiedades del elemento a mano:
 
-**Analogía backend:** Es como la diferencia entre escribir `Assert.AreEqual(true, user.IsActive)` versus usar FluentAssertions y escribir `user.IsActive.Should().BeTrue("because the user just registered")`. Ambos funcionan, pero uno comunica la intención con mucha más claridad.
+```ts
+expect((screen.getByRole("button", { name: "Guardar" }) as HTMLButtonElement).disabled).toBe(true);
+```
 
-`jest-dom` hace exactamente eso: transforma assertions crípticas sobre el DOM en frases casi legibles en lenguaje natural.
+jest-dom permite escribirlo como lo que es, y además da mensajes de error que explican qué esperaba y qué encontró:
 
----
+```ts
+expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+```
+
+> Si vienes de .NET: es lo que Shouldly o FluentAssertions son para xUnit — comprobaciones que se leen como frases y que fallan con mensajes útiles.
 
 ## ¿Cuándo y para qué se usa?
 
-Se usa junto con `@testing-library/react` en cualquier suite de tests de componentes: verificar que un campo de un formulario de registro muestra un mensaje de error, que un botón de pago está deshabilitado hasta que se completan los datos, o que un badge de estado en un panel de administración muestra el texto correcto.
-
-Se importa una sola vez en el archivo de setup de Jest (`setupFilesAfterFramework`) y queda disponible en todos los archivos de test del frontend.
+En todas las pruebas de componentes con [@testing-library/react](testing-library-react.md): comprobar que aparece un mensaje de error, que el botón de enviar está desactivado mientras se guarda, que un campo tiene el valor esperado.
 
 ---
 
-## Lo mínimo que necesitas saber
+## Activarlo
 
-**1. Se importa una vez, se usa en todas partes**
+```bash
+pnpm add -D @testing-library/jest-dom
+```
+
+Se importa una vez en el fichero de preparación de las pruebas, con la entrada específica de Vitest (que también añade los tipos):
 
 ```ts
-// jest.setup.ts
-import '@testing-library/jest-dom';
+// src/setupTests.ts
+import "@testing-library/jest-dom/vitest";
 ```
 
-**2. Matchers de visibilidad y presencia**
+```ts
+// vite.config.ts
+test: { environment: "jsdom", setupFiles: ["./src/setupTests.ts"] }
+```
+
+## Las comprobaciones más usadas
+
+Sobre un formulario de alta de producto:
 
 ```tsx
-expect(screen.getByText('Pedido entregado')).toBeInTheDocument();
-expect(screen.queryByText('Error')).not.toBeInTheDocument();
-expect(screen.getByRole('alert')).toBeVisible();
+it("desactiva el botón y marca el error si falta el nombre", async () => {
+  render(<FormularioProducto />);
+
+  expect(screen.getByLabelText("Nombre")).toBeRequired();
+  expect(screen.getByLabelText("Nombre")).toHaveValue("");
+  expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+});
 ```
 
-**3. Matchers de estado de elementos de formulario**
-
-```tsx
-expect(screen.getByRole('button', { name: 'Guardar' })).toBeDisabled();
-expect(screen.getByLabelText('Email')).toBeRequired();
-expect(screen.getByLabelText('Nombre')).toHaveValue('Ana');
-```
-
-**4. Matchers de estilos y clases CSS**
-
-```tsx
-expect(screen.getByTestId('status-badge')).toHaveClass('badge--active');
-expect(screen.getByTestId('panel')).toHaveStyle({ display: 'none' });
-```
-
-**5. Matchers de accesibilidad semántica**
-
-```tsx
-expect(screen.getByRole('checkbox', { name: 'Activo' })).toBeChecked();
-```
+| Comprobación | Pregunta |
+|---|---|
+| `toBeInTheDocument()` | ¿Está el elemento en la página? |
+| `toBeVisible()` | ¿Es visible (no oculto con `hidden`, `display: none` en línea, etc.)? |
+| `toBeDisabled()` / `toBeEnabled()` | ¿Está desactivado o activo? |
+| `toHaveValue(valor)` | ¿Qué valor tiene el campo? |
+| `toBeChecked()` | ¿Está marcada la casilla o la opción? |
+| `toHaveTextContent(texto)` | ¿Contiene ese texto? |
+| `toHaveAccessibleName(nombre)` | ¿Qué nombre anuncia un lector de pantalla? |
+| `toHaveAttribute(nombre, valor)` | ¿Tiene ese atributo? |
 
 ---
 
-## Lo que NO hace
+## Errores frecuentes
 
-- **No renderiza componentes** — eso lo hace `@testing-library/react`.
-- **No selecciona elementos del DOM** — eso lo hacen `screen.getBy*`, `screen.queryBy*`, etc.
-- **No ejecuta tests** — eso es Jest.
-- **No reemplaza tests end-to-end** — solo opera sobre el DOM renderizado en memoria, no en un navegador real.
+- **`Property 'toBeInTheDocument' does not exist on type 'Assertion'`**: falta la importación en el fichero de preparación, o se importó `@testing-library/jest-dom` en lugar de la entrada `/vitest`, que es la que registra los tipos.
+- **`toBeVisible` pasa con un elemento oculto por una clase CSS**: jsdom no aplica las hojas de estilo del proyecto ([jsdom](jsdom.md)); solo ve los estilos en línea y atributos como `hidden`.
+
+## Buenas prácticas avanzadas
+
+- **Comprueba estados, no clases.** `toBeDisabled()` o `toHaveAttribute("aria-invalid", "true")` comprueban lo que percibe la persona y lo que anuncia el lector de pantalla; `toHaveClass("btn-disabled")` comprueba un detalle de estilo que cambiará en la próxima refactorización.
+- **Para comprobar ausencias, combina `queryBy` con `.not.toBeInTheDocument()`.** `getBy` lanza su propio error si no encuentra el elemento, así que `expect(getBy...).not.toBeInTheDocument()` nunca llega a comprobar nada útil. Con `queryBy`, la intención («no debe estar») queda clara y el mensaje de error también.
+
+## Documentación oficial
+
+- [Repositorio de jest-dom](https://github.com/testing-library/jest-dom) — la lista completa de comprobaciones con su descripción y ejemplos, y las instrucciones de uso con Vitest.
 
 ---
 
-*En resumen: `jest-dom` es la capa de lenguaje que convierte las comprobaciones sobre el DOM en assertions claras y mantenibles, sin añadir complejidad al setup ni a la ejecución de los tests.*
+*En resumen: jest-dom añade a `expect` comprobaciones con el vocabulario de una interfaz — está, es visible, está desactivado, tiene este valor — que se leen como frases y fallan con mensajes que dicen exactamente qué esperaba.*

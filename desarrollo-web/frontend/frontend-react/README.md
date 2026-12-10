@@ -1,8 +1,8 @@
 # React y su ecosistema — Guía de tecnologías
 
-Documentación introductoria del stack frontend más habitual hoy en día: **React + Vite + TypeScript**, pensada para desarrolladoras con experiencia en backend (C#/.NET) que se acercan al frontend por primera vez.
+Guía del stack *frontend* más habitual hoy: **React + Vite + TypeScript**, con Tailwind CSS para los estilos, shadcn/ui para los componentes, TanStack Query y Router para los datos y la navegación, y Vitest con Testing Library para las pruebas. Está pensada para perfiles con experiencia en *backend* (C#/.NET) que se acercan al *frontend* por primera vez, y se apoya en analogías con .NET cuando ayudan a fijar un concepto.
 
-Cada archivo explica qué es la tecnología, por qué existe, cuándo se usa y lo mínimo que necesitas saber para no perderte, apoyándose en analogías con el backend cuando ayudan a fijar el concepto.
+Cada ficha explica qué es la pieza, por qué existe y cómo se usa en la práctica, con ejemplos guiados. Todas comparten el mismo ejemplo: el *frontend* de un catálogo de productos que consume la API `/api/productos`, el mismo que construye en el *backend* la colección [De C# WPF a C# para web](../../backend-dotnet/de-wpf-a-web/README.md). Las piezas centrales (React, Vite, TypeScript, Tailwind, TanStack) son guías largas; los paquetes pequeños, fichas cortas.
 
 ---
 
@@ -39,7 +39,7 @@ Cómo se aplica el diseño visual. Tailwind es la pieza central; el resto son co
 | 7 | [@tailwindcss/vite](tailwindcss-vite.md) | Integración de Tailwind con Vite. Configuración, no lógica. |
 | 8 | [class-variance-authority](class-variance-authority.md) | Cómo se definen variantes de componentes (ej. botón primario / secundario). |
 | 9 | [tailwind-merge](tailwind-merge.md) | Evita conflictos cuando se combinan clases Tailwind dinámicamente. |
-| 10 | [tailwindcss-animate](tailwindcss-animate.md) | Animaciones CSS listas para usar. Complemento menor. |
+| 10 | [tailwindcss-animate (y tw-animate-css)](tailwindcss-animate.md) | Animaciones de entrada y salida listas para usar, y qué paquete corresponde a cada versión de Tailwind. |
 
 ### 4. Componentes de interfaz
 
@@ -58,9 +58,9 @@ Cómo la aplicación guarda información y se comunica con el backend.
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 15 | [Zustand](Zustand.md) | Estado global del cliente (sesión, filtros, UI compartida). Leer antes que React Query. |
+| 15 | [Zustand](Zustand.md) | Estado global del cliente (carrito, filtros, interfaz compartida). Leer antes que TanStack Query para tener clara la frontera entre los dos. |
 | 16 | [TanStack Query](TanStackQuery.md) | Fetching y caché de datos del servidor. El puente con tu API. |
-| 17 | [TanStack Router](TanStackRouter.md) | Las rutas de la aplicación. Equivale a los controllers de ASP.NET, pero en el cliente. |
+| 17 | [TanStack Router](TanStackRouter.md) | Las rutas de la aplicación, tipadas, y la carga de datos antes de pintar. Equivale al enrutado de Razor Pages, pero en el cliente. |
 
 ### 6. Utilidades
 

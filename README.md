@@ -1,6 +1,6 @@
 # Learning — Guías de tecnología
 
-Colección personal de guías de tecnología en español, organizadas por categoría. Cada carpeta de tema es autónoma: un README-índice y una ficha por tecnología o concepto, pensadas para leerse sin conocer ningún proyecto concreto. Empiezan por una introducción accesible y desarrollan el tema con la profundidad que pida, siempre con ejemplos de código guiados.
+Colección personal de guías de tecnología en español, organizadas por categoría (y, en las categorías grandes, en subcarpetas temáticas con su propio índice). Cada carpeta de tema es autónoma: un README-índice y una ficha por tecnología o concepto, pensadas para leerse sin conocer ningún proyecto concreto. Empiezan por una introducción accesible y desarrollan el tema con la profundidad que pida, siempre con ejemplos de código guiados.
 
 ---
 

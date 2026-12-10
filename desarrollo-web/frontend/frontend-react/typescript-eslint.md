@@ -1,65 +1,105 @@
 # typescript-eslint
 
-**¿Qué es?** Un conjunto de reglas y herramientas que permiten a ESLint entender y analizar código TypeScript, detectando errores y malos patrones que el compilador de TypeScript por sí solo no reporta.
+## ¿Qué es?
 
----
+typescript-eslint es el proyecto que permite a [ESLint](ESLint.md) entender TypeScript. Aporta un *parser* que lee la sintaxis de TypeScript (tipos, interfaces, genéricos) y un conjunto de reglas específicas, algunas de las cuales usan la información de tipos del proyecto para detectar errores que el compilador deja pasar.
 
 ## ¿Por qué existe?
 
-ESLint es un linter para JavaScript, pero JavaScript no tiene tipos. Cuando el proyecto usa TypeScript, ESLint necesita un "traductor" que entienda la sintaxis de tipos, genéricos, decoradores y demás construcciones propias de TS.
+ESLint nació para JavaScript: sin ayuda, no sabe leer `interface Producto { ... }` ni `precio as number`. Además, hay errores que compilan sin problema en TypeScript y son casi siempre un fallo: una promesa que nadie espera, un `any` que desactiva la comprobación de tipos, una condición que siempre es verdadera según los tipos.
 
-**Analogía backend:** imagina que tienes Roslyn Analyzers en C# para detectar código problemático más allá de lo que el compilador reporta — como `CA2007` que te avisa de `await` sin `ConfigureAwait`. `typescript-eslint` hace exactamente eso en el mundo TypeScript: añade reglas de análisis estático que van más allá de la compilación.
+typescript-eslint resuelve las dos cosas: hace que ESLint lea TypeScript y añade reglas que aprovechan los tipos.
 
-Sin él, ESLint simplemente fallaría al leer archivos `.ts` o ignoraría construcciones como `interface`, `type` o `as`.
-
----
+> Si vienes de .NET: es la diferencia entre el compilador de C# y los analizadores de Roslyn como `CA2012` (usar `ValueTask` correctamente) o `CS4014` (llamada asíncrona sin `await`). El compilador acepta el código; el analizador avisa de que probablemente no hace lo que crees.
 
 ## ¿Cuándo y para qué se usa?
 
-Se usa en cualquier frontend React escrito en TypeScript. `typescript-eslint` se configura en el archivo `eslint.config.js` (o `.eslintrc`) del proyecto y se ejecuta:
-
-- Durante el desarrollo, integrado con el editor (VS Code muestra los errores en tiempo real).
-- En el pipeline de CI, para bloquear merges con código que viola las reglas definidas.
-- Al ejecutar `npm run lint` manualmente.
+En cualquier proyecto React escrito en TypeScript, como parte de la configuración de ESLint. La plantilla de [Vite](Vite.md) lo incluye con el preset `recommended`.
 
 ---
 
-## Lo mínimo que necesitas saber
+## Configuración
 
-**1. Reglas que van más allá del compilador**
+```bash
+pnpm add -D typescript-eslint
+```
+
+```js
+// eslint.config.js
+import js from "@eslint/js";
+import tseslint from "typescript-eslint";
+import { defineConfig } from "eslint/config";
+
+export default defineConfig([
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [js.configs.recommended, tseslint.configs.recommended],
+  },
+]);
+```
+
+El preset configura el *parser* de TypeScript para esos ficheros, activa las reglas recomendadas y desactiva las de [@eslint/js](eslint-js.md) que el compilador de TypeScript ya cubre mejor.
+
+## Los presets
+
+| Preset | Qué añade | Necesita información de tipos |
+|---|---|---|
+| `recommended` | Errores probables sin coste extra (`no-explicit-any`, `no-unused-vars` que entiende tipos) | No |
+| `strict` | Lo anterior más reglas más exigentes | No |
+| `stylistic` | Convenciones de estilo propias de TypeScript | No |
+| `recommendedTypeChecked` | Lo de `recommended` más reglas que consultan los tipos | **Sí** |
+| `strictTypeChecked` | La combinación más exigente | **Sí** |
+
+## Reglas con información de tipos: las más valiosas
+
+Las reglas que consultan los tipos detectan errores que ni el compilador ni el ESLint normal ven. El caso más típico, una promesa sin esperar:
 
 ```ts
-// typescript-eslint puede detectar esto como error:
-// @typescript-eslint/no-floating-promises
-async function cargarProductos() {
-  fetchProductos(); // Promise ignorada — el compilador no se queja, el linter sí
+async function guardarProducto(entrada: CrearProductoDto) { /* ... */ }
+
+function alPulsarGuardar() {
+  guardarProducto(entrada);   // @typescript-eslint/no-floating-promises
+  cerrarFormulario();
 }
 ```
 
-**2. Reglas de tipado estricto**
+Compila sin problemas, pero el formulario se cierra antes de saber si el guardado ha funcionado, y si falla, el error se pierde. La regla obliga a esperar la promesa (`await`), a gestionar su error (`.catch`) o a marcarla explícitamente como ignorada (`void guardarProducto(entrada)`).
 
-```ts
-// @typescript-eslint/no-explicit-any
-function procesar(datos: any) { ... } // Advertencia: evita usar `any`
+Para activarlas, ESLint necesita leer el proyecto de TypeScript:
+
+```js
+export default defineConfig([
+  {
+    files: ["**/*.{ts,tsx}"],
+    extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+  },
+]);
 ```
 
-**3. Integración con el parser**
-
-`typescript-eslint` incluye su propio parser (`@typescript-eslint/parser`) que reemplaza al parser por defecto de ESLint. Esto le permite leer la sintaxis TS correctamente.
-
-**4. Reglas que requieren información de tipos**
-
-Algunas reglas necesitan acceso al programa TypeScript completo (el `tsconfig.json`) para hacer análisis más profundo, como detectar promesas no manejadas o comparaciones innecesarias.
+Otras reglas de este grupo que atrapan errores reales: `no-misused-promises` (pasar una función `async` donde se espera una normal, como en un `onClick` de un formulario), `await-thenable` (esperar algo que no es una promesa) y `no-unnecessary-condition` (comprobaciones que según los tipos nunca pueden fallar).
 
 ---
 
-## Lo que NO hace
+## Errores frecuentes
 
-- **No compila TypeScript** — eso lo hace `tsc`. Este linter solo analiza el código estáticamente.
-- **No formatea el código** — eso es responsabilidad de Prettier.
-- **No reemplaza los errores del compilador** — los complementa. Si `tsc` falla, el linter es irrelevante.
-- **No afecta al backend** — es una herramienta exclusiva del directorio `frontend/`.
+- **`Parsing error: Cannot read file 'tsconfig.json'`**: las reglas con tipos no encuentran el proyecto. Revisa `tsconfigRootDir`, o que el fichero analizado esté incluido en algún `tsconfig`.
+- **ESLint tarda mucho más tras activar `recommendedTypeChecked`**: es lo esperado, porque construye el programa TypeScript completo. Ver la última buena práctica.
+- **Avisos de `no-unused-vars` en parámetros obligatorios**: se configura la regla para ignorar los que empiezan por guion bajo (`argsIgnorePattern: "^_"`).
+
+## Buenas prácticas avanzadas
+
+- **Activa las reglas con información de tipos en el código de la aplicación.** `no-floating-promises` y `no-misused-promises` atrapan una de las fuentes de errores más difíciles de diagnosticar en *frontend*: operaciones asíncronas cuyo fallo desaparece en silencio. Su coste en tiempo de análisis compensa con creces.
+- **Prohíbe `any` y ofrece `unknown` como alternativa.** `no-explicit-any` en `error` obliga a pensar el tipo; cuando de verdad no se conoce, `unknown` fuerza a comprobarlo antes de usarlo. Un `any` aceptado sin más es un agujero por el que se escapa toda la comprobación de tipos.
+- **Excluye de las reglas con tipos los ficheros que no están en el proyecto.** Ficheros de configuración como `vite.config.ts` o `eslint.config.js` a menudo no están en el `tsconfig` de la aplicación. Un bloque que les desactive las reglas con tipos (`tseslint.configs.disableTypeChecked`) evita errores de *parsing* y tiempos de análisis inútiles.
+
+## Documentación oficial
+
+- [Documentación de typescript-eslint](https://typescript-eslint.io/getting-started) — la configuración paso a paso, la tabla de presets y la página de [linting con información de tipos](https://typescript-eslint.io/getting-started/typed-linting) con su impacto en el rendimiento.
+- [Lista de reglas](https://typescript-eslint.io/rules/) — cada regla con su motivación y ejemplos de código correcto e incorrecto; el icono 💭 marca las que necesitan tipos.
 
 ---
 
-*En resumen: `typescript-eslint` es el Roslyn Analyzer del mundo TypeScript — no compila ni formatea, pero detecta patrones problemáticos que el compilador deja pasar, manteniendo el código del frontend más seguro y consistente.*
+*En resumen: typescript-eslint hace que ESLint lea TypeScript y añade reglas que usan los tipos del proyecto para atrapar errores que compilan — como las promesas que nadie espera —, el tipo de fallo que más cuesta encontrar después.*

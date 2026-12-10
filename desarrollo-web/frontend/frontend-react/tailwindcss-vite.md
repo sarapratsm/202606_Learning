@@ -1,82 +1,79 @@
 # @tailwindcss/vite
 
-**¿Qué es?**
-Plugin oficial que integra Tailwind CSS directamente en el pipeline de compilación de Vite, sin necesidad de configurar PostCSS ni pasos intermedios.
+## ¿Qué es?
 
----
+Es el plugin oficial que integra [Tailwind CSS](TailwindCSS.md) en [Vite](Vite.md). Se encarga de leer el código del proyecto, detectar qué clases de Tailwind se usan y generar solo ese CSS, tanto en desarrollo como en la compilación de producción.
 
 ## ¿Por qué existe?
 
-Tailwind CSS necesita procesar tus archivos para generar solo el CSS que realmente usas (un proceso llamado "purging" o tree-shaking de estilos). Antes, esto requería configurar PostCSS como paso intermedio, añadir varios archivos de configuración y coordinar que todo corriera en el orden correcto.
+Tailwind no es una hoja de estilos fija que se descarga entera: genera el CSS a partir de las clases que aparecen en el código. Alguien tiene que ejecutar ese proceso cada vez que cambia un fichero. Hasta la versión 3, se hacía a través de PostCSS, con su fichero de configuración y el de Tailwind coordinados a mano.
 
-**Analogía .NET:** imagina que en lugar de tener un middleware de ASP.NET que procesa tus requests automáticamente, tuvieras que configurar manualmente una cadena de filtros HTTP, registrarlos en el orden exacto y asegurarte de que se ejecutan antes de cada build. `@tailwindcss/vite` es el equivalente a que ese middleware ya venga integrado y registrado solo.
+Desde la versión 4, el plugin de Vite hace ese trabajo directamente dentro de la cadena de compilación de Vite: menos configuración y compilaciones más rápidas.
 
-El plugin se encarga de conectar Tailwind con el ciclo de transformación de Vite de forma nativa, lo que resulta en builds más rápidos y menos configuración manual.
-
----
+> Si vienes de .NET: es como un generador de código (*source generator*) que se engancha al compilador. Se registra una vez y produce su salida en cada compilación sin que lo invoques.
 
 ## ¿Cuándo y para qué se usa?
 
-Se usa en cualquier proyecto frontend con React que se sirva y compile con Vite: una tienda online, un panel de administración o una app de gestión de tareas. El plugin se registra en `vite.config.ts` y procesa automáticamente los archivos `.tsx`/`.ts` del proyecto para generar el CSS de Tailwind durante el desarrollo y en el build de producción.
+En cualquier proyecto que use Tailwind CSS 4 con Vite. Se configura al crear el proyecto y no se vuelve a tocar.
+
+---
+
+## Instalación y configuración
+
+```bash
+pnpm add -D tailwindcss @tailwindcss/vite
+```
+
+Se registra en `vite.config.ts`:
 
 ```ts
-// vite.config.ts
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineConfig({
-  plugins: [
-    react(),
-    tailwindcss(),
-  ],
+  plugins: [react(), tailwindcss()],
 })
 ```
 
+Y el CSS de entrada, importado desde `main.tsx`, solo necesita una línea:
+
 ```css
-/* src/index.css — basta con esta línea */
+/* src/index.css */
 @import "tailwindcss";
 ```
 
-No hay `tailwind.config.js` separado ni configuración de PostCSS: el plugin lo gestiona todo internamente.
+Con eso, al usar `className="p-4 bg-white"` en un componente, el plugin genera las reglas de `p-4` y `bg-white`. Al guardar un componente con clases nuevas, el navegador recibe el CSS actualizado sin recargar la página.
 
----
+No hacen falta `tailwind.config.js` ni `postcss.config.js`. La personalización del tema se hace en el mismo CSS con `@theme` ([Tailwind CSS](TailwindCSS.md)).
 
-## Lo mínimo que necesitas saber
+## Qué ficheros analiza
 
-**1. Se registra una sola vez, en `vite.config.ts`.**
-No hay que tocarlo de nuevo salvo para configuraciones avanzadas.
-
-**2. El CSS de entrada es minimalista.**
-Solo necesitas el `@import "tailwindcss"` en tu archivo CSS principal. El plugin detecta qué clases usas en el código y genera solo ese CSS.
-
-**3. Hot Module Replacement (HMR) incluido.**
-Al guardar un componente con clases nuevas de Tailwind, el navegador se actualiza al instante sin recargar la página.
-
-**4. Versión 4.x cambia la configuración respecto a versiones anteriores.**
-En Tailwind v4 (que usa este plugin), la configuración se hace en CSS, no en un archivo `.js` separado:
+El plugin detecta automáticamente los ficheros del proyecto en los que buscar clases, ignorando lo que está en `.gitignore` (como `node_modules`) y los ficheros binarios. Si alguna clase vive en un sitio que no detecta (por ejemplo, en una librería de componentes de `node_modules`), se añade la ruta con `@source`:
 
 ```css
-/* Personalización directamente en CSS */
 @import "tailwindcss";
-
-@theme {
-  --color-brand: #2e7d32;
-}
+@source "../node_modules/@mi-empresa/componentes";
 ```
 
-**5. El orden de plugins en Vite importa.**
-Coloca `tailwindcss()` antes o después de `react()` según las recomendaciones oficiales; en la mayoría de casos, el orden que aparece arriba funciona correctamente.
+---
+
+## Errores frecuentes
+
+- **No se aplica ningún estilo**: falta importar el CSS de entrada en `main.tsx` (`import './index.css'`), o falta el plugin en `vite.config.ts`.
+- **Un proyecto con `postcss.config.js` y `@tailwindcss/postcss` además del plugin**: los dos procesan Tailwind. Con Vite basta el plugin; la variante de PostCSS es para herramientas que no son Vite.
+- **Las clases de una librería externa no aparecen**: no está en las rutas que analiza el plugin. Añádela con `@source`.
+
+## Buenas prácticas avanzadas
+
+- **Con Vite, usa el plugin y no la integración por PostCSS.** Las dos funcionan, pero el plugin se integra con el grafo de módulos de Vite y es más rápido en proyectos grandes. La variante PostCSS queda para herramientas sin plugin propio.
+- **Mantén un único CSS de entrada.** Varios ficheros con `@import "tailwindcss"` generan el CSS base varias veces. Un solo punto de entrada que importe los demás ficheros CSS propios evita duplicados y problemas de orden.
+
+## Documentación oficial
+
+- [Tailwind CSS: instalación con Vite](https://tailwindcss.com/docs/installation/using-vite) — los pasos de instalación, mantenidos al día con cada versión.
+- [Tailwind CSS: detección de clases en el código](https://tailwindcss.com/docs/detecting-classes-in-source-files) — qué ficheros se analizan, cómo se usa `@source` y por qué las clases deben aparecer completas en el código.
 
 ---
 
-## Lo que NO hace
-
-- **No es una libreria de componentes.** No te da botones, modales ni tablas prediseñadas — eso lo aportan librerías como shadcn/ui o Headless UI.
-- **No gestiona el tema visual de la app.** Define las variables de diseño, pero la lógica de "modo oscuro" o cambio de tema la maneja el código de la aplicación.
-- **No reemplaza a CSS en general.** Para animaciones complejas, SVG avanzado o estilos muy específicos, seguirás escribiendo CSS normal.
-- **No afecta al backend C#/.NET.** Es estrictamente una herramienta del frontend; el servidor no sabe que existe.
-
----
-
-*En resumen: `@tailwindcss/vite` es el puente que conecta Tailwind CSS con Vite de forma transparente — lo configuras una vez y luego solo piensas en clases de utilidad en tus componentes React, no en cómo se compila el CSS.*
+*En resumen: `@tailwindcss/vite` conecta Tailwind con Vite en una línea de configuración y otra de CSS, y genera en cada compilación solo el CSS de las clases que el proyecto usa.*
