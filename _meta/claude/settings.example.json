@@ -7,5 +7,8 @@
   "statusLine": {
     "type": "command",
     "command": "bash \"$HOME/.claude/statusline-command.sh\""
+  },
+  "env": {
+    "TUTORIALES_REPO": "<ruta absoluta del repositorio 202606_Learning en este equipo>"
   }
 }

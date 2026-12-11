@@ -2,7 +2,7 @@
 name: crear-tutorial
 description: >-
   Crea colecciones de "tutoriales" o guías de tecnología siguiendo una metodología fija: una carpeta
-  nueva en la raíz del repositorio de tutoriales (C:\Users\sprat\Documents\GitRepos\202606_Learning) con un README
+  nueva en la raíz del repositorio de tutoriales (ruta configurada en la variable TUTORIALES_REPO) con un README
   que hace de índice (con enlaces) y guías completas en español, autónomas y dirigidas a perfiles
   backend junior-medio, legibles por cualquiera sin contexto de un proyecto concreto.
   Usa esta skill siempre que la usuaria pida crear, añadir, escribir o documentar un tutorial, una guía,
@@ -22,20 +22,22 @@ Los tutoriales son **autónomos y genéricos**: cualquier persona debe poder lee
 
 ## Dónde se crea el contenido
 
-> **Repositorio destino fijo.** Esta skill es **global**: se puede invocar desde cualquier carpeta. Pero **siempre** escribe en el repositorio de tutoriales, sea cual sea el directorio de trabajo actual:
+> **Repositorio destino fijo.** Esta skill es **global**: se puede invocar desde cualquier carpeta. Pero **siempre** escribe en el repositorio de tutoriales, sea cual sea el directorio de trabajo actual. La ruta de ese repositorio cambia de un equipo a otro, así que **no está escrita aquí**: cada persona la configura en local (ver `_meta/claude/README.md`). Antes de tocar nada, resuélvela en este orden:
 >
-> ```
-> C:\Users\sprat\Documents\GitRepos\202606_Learning
-> ```
+> 1. **Variable de entorno `TUTORIALES_REPO`**, definida en el bloque `env` del `~/.claude/settings.json` personal. Compruébala con `echo "$TUTORIALES_REPO"` (PowerShell: `$env:TUTORIALES_REPO`).
+> 2. **Si está vacía**, deduce la ruta del enlace de la skill global: `realpath ~/.claude/skills/crear-tutorial/../../..` (el enlace apunta a `<raíz>/.claude/skills/crear-tutorial`).
+> 3. **Si ninguna de las dos funciona**, pregunta a la usuaria la ruta y sugiérele configurarla en `TUTORIALES_REPO`.
 >
-> En toda esta guía, `<raíz>` se refiere a esa ruta. **No** crees contenido en el directorio de trabajo actual si es otro distinto. Todas las rutas relativas de ejemplo (`bases-de-datos/…`, `seguridad/…`, etc.) cuelgan de esa raíz, y todas las operaciones de git del paso 7 (`git add`, `commit`, `push`) se ejecutan **dentro de ese repositorio** (por ejemplo con `git -C "C:\Users\sprat\Documents\GitRepos\202606_Learning" …` si el directorio de trabajo actual es otro).
+> Comprueba que la carpeta resuelta es un repositorio git que contiene `.claude/skills/crear-tutorial/SKILL.md` antes de escribir en ella.
+>
+> En toda esta guía, `<raíz>` se refiere a esa ruta. **No** crees contenido en el directorio de trabajo actual si es otro distinto. Todas las rutas relativas de ejemplo (`bases-de-datos/…`, `seguridad/…`, etc.) cuelgan de esa raíz, y todas las operaciones de git del paso 7 (`git add`, `commit`, `push`) se ejecutan **dentro de ese repositorio** (por ejemplo con `git -C "<raíz>" …` si el directorio de trabajo actual es otro).
 
-> **Dónde vive esta skill.** El fichero real está versionado en `<raíz>/.claude/skills/crear-tutorial/SKILL.md`. `~/.claude/skills/crear-tutorial` es un enlace (*junction* de Windows) a esa carpeta, y es lo que la hace global. Edita siempre la copia del repositorio (por cualquiera de las dos rutas se llega al mismo fichero) y súbela con el resto de cambios.
+> **Dónde vive esta skill.** El fichero real está versionado en `<raíz>/.claude/skills/crear-tutorial/SKILL.md`. `~/.claude/skills/crear-tutorial` es un enlace (simbólico en Linux/macOS, *junction* en Windows) a esa carpeta, y es lo que la hace global. Edita siempre la copia del repositorio (por cualquiera de las dos rutas se llega al mismo fichero) y súbela con el resto de cambios.
 
 El repositorio agrupa las colecciones de tutoriales en **carpetas de categoría** en la raíz. Lo que no son guías (configuración, pendientes, documentos de trabajo) vive en `<raíz>/_meta/`, y la skill en `<raíz>/.claude/`. Cada tema vive dentro de la categoría a la que pertenece, directamente o dentro de una **subcarpeta de agrupación** cuando la categoría la tiene:
 
 ```
-<raíz>/                       ← C:\Users\sprat\Documents\GitRepos\202606_Learning
+<raíz>/                       ← la ruta de TUTORIALES_REPO
 └── <categoria>/             ← carpeta de categoría existente (kebab-case: "devops", "seguridad"...)
     ├── <grupo>/              ← opcional: agrupación temática con su propio README.md índice
     │   └── <tema>/
@@ -238,13 +240,13 @@ Cuando se pida crear uno o varios tutoriales:
    - **El de la categoría**: si el tema es nuevo, enlázalo desde el `README.md` de su categoría; si el tema ya existía pero ha cambiado de alcance, revisa que su descripción siga siendo fiel.
    - **El `README.md` raíz** (`<raíz>/README.md`): revísalo **siempre**, no solo cuando la categoría es nueva. Tiene una descripción de una línea por categoría; si el trabajo que acabas de hacer amplía o cambia lo que esa categoría cubre, actualiza esa línea para que no se quede obsoleta. Si la categoría es nueva, añádele su entrada.
 6. **Verifica los enlaces.** Toda ruta relativa debe resolver (nombre de archivo exacto, mayúsculas incluidas). Ten en cuenta la profundidad: un enlace a un tema de otra categoría necesita `../../`, no `../`.
-7. **Haz commit y push directamente, sin pedir confirmación, si la sesión ha sido satisfactoria.** Cuando el trabajo esté terminado y verificado (todas las fichas creadas, el índice actualizado y los enlaces comprobados), haz `git add` **solo de los ficheros y carpetas que ha tocado esta skill** (nunca `git add -A` ni `git add .`, para no arrastrar cambios ajenos que ya estuvieran en el working tree), un `git commit` con un mensaje descriptivo en español (p. ej. `Añade guía de <tema>`) y un `git push`. **Todos estos comandos de git se ejecutan sobre el repositorio destino `<raíz>`**: si el directorio de trabajo actual es otro, usa `git -C "C:\Users\sprat\Documents\GitRepos\202606_Learning" …`. Esta es una instrucción permanente de la usuaria: no hace falta preguntar "¿hago commit y push?" cada vez, el paso 7 ya lo autoriza. Si algo quedó incompleto, falló, la usuaria no está conforme, o el trabajo se hizo en varios subagentes en paralelo y conviene una revisión de conjunto antes de subir, **no** hagas commit ni push: deja los cambios en el working tree y coméntalo explicando por qué.
+7. **Haz commit y push directamente, sin pedir confirmación, si la sesión ha sido satisfactoria.** Cuando el trabajo esté terminado y verificado (todas las fichas creadas, el índice actualizado y los enlaces comprobados), haz `git add` **solo de los ficheros y carpetas que ha tocado esta skill** (nunca `git add -A` ni `git add .`, para no arrastrar cambios ajenos que ya estuvieran en el working tree), un `git commit` con un mensaje descriptivo en español (p. ej. `Añade guía de <tema>`) y un `git push`. **Todos estos comandos de git se ejecutan sobre el repositorio destino `<raíz>`**: si el directorio de trabajo actual es otro, usa `git -C "<raíz>" …`. Esta es una instrucción permanente de la usuaria: no hace falta preguntar "¿hago commit y push?" cada vez, el paso 7 ya lo autoriza. Si algo quedó incompleto, falló, la usuaria no está conforme, o el trabajo se hizo en varios subagentes en paralelo y conviene una revisión de conjunto antes de subir, **no** hagas commit ni push: deja los cambios en el working tree y coméntalo explicando por qué.
 
 ## Checklist final
 
 Antes de dar por terminado:
 
-- [ ] El contenido se ha creado dentro del repositorio destino `<raíz>` (`C:\Users\sprat\Documents\GitRepos\202606_Learning`), no en el directorio de trabajo actual si era otro.
+- [ ] El contenido se ha creado dentro del repositorio destino `<raíz>` (la ruta resuelta desde `TUTORIALES_REPO`), no en el directorio de trabajo actual si era otro.
 - [ ] El contenido está en una carpeta de tema dentro de la categoría que le corresponde.
 - [ ] Cada ficha está en español, dirigida a un perfil backend junior-medio: sin explicar fundamentos de programación, pero definiendo los términos propios de la tecnología.
 - [ ] Es autónoma: se entiende sin conocer ningún proyecto concreto (sin módulos ni dominios privados).
