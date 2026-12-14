@@ -73,9 +73,9 @@ Las colaboraciones de un proyecto Odoo.sh tienen un rol, que asigna quien admini
 |---|---|
 | **Admin** | Acceso completo a todas las herramientas. Solo este rol ve los ajustes del proyecto y el registro de auditoría. |
 | **Tester** | Trabaja en staging y desarrollo, con copias de datos de producción, pero no llega a la base de producción con las herramientas de Odoo.sh. |
-| **Developer** | Es el rol por defecto al añadir a alguien. El texto de la documentación dice que no puede conectarse a las bases de producción ni de staging. |
+| **Developer** | Es el rol por defecto al añadir a alguien. No puede conectarse a las bases de producción ni de staging, y tampoco usar allí la Shell ni ver los logs. |
 
-> La propia página de *Settings* tiene una tabla de permisos que no cuadra del todo con ese texto: marca *Shell* y *Backups* como disponibles para los tres roles. Si una pestaña no te aparece o te da error de permisos, lo primero es comprobar tu rol con quien administra el proyecto.
+> La tabla de permisos de la página de *Settings* lo concreta: *Shell* en staging es para Tester y Admin; *Shell* y *Backups* de producción, solo para Admin. Los permisos se muestran con círculos verdes y rojos, que se pierden si copias la tabla como texto. Si una pestaña no te aparece, lo primero es comprobar tu rol con quien administra el proyecto.
 
 ## Errores frecuentes
 

@@ -8,7 +8,7 @@ Las plataformas donde puede vivir una instalación de Odoo y lo que cambia al tr
 
 | # | Tema | Por qué leerlo aquí |
 |---|---|---|
-| 1 | [Odoo.sh](odoo-sh/README.md) | La plataforma gestionada de Odoo: las vías para llegar a los datos de un proyecto (interfaz web, backup restaurado en local, Shell y SSH). |
+| 1 | [Odoo.sh](odoo-sh/README.md) | La plataforma gestionada de Odoo: ramas, builds y logs para desplegar y diagnosticar, y las vías para llegar a los datos de un proyecto (interfaz web, backup restaurado en local, Shell y SSH). |
 
 ---
 
