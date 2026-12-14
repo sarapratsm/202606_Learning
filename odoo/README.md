@@ -2,7 +2,7 @@
 
 Colección sobre **Odoo** (el ERP de código abierto), organizada en cuatro bloques:
 
-- **Entorno**: qué es Odoo y cómo está montado, cómo probar sin romper producción y dónde guardar la configuración.
+- **Entorno**: qué es Odoo y cómo está montado, cómo probar sin romper producción, dónde guardar la configuración y cómo acceder a los datos de un proyecto en Odoo.sh.
 - **Backend**: búsquedas y filtros, botones de acción, notificaciones e integración con otros sistemas.
 - **Frontend**: el cliente web (assets, componentes Owl, plantillas QWeb, SCSS), el systray y el bus de eventos.
 - **Proyecto y comunidad**: hitos de proyecto con su facturación, y cómo contribuir un fix a Odoo o a la OCA.
@@ -50,6 +50,16 @@ Las distintas maneras de guardar un valor configurable en Odoo, para no dejarlo 
 | 15 | [Valores por defecto](entorno/configuracion-parametros/Valores-por-Defecto.md) | Qué se precarga en un campo al crear un registro, y desde dónde definirlo. |
 | 16 | [Referencias por ID externo (XML ID)](entorno/configuracion-parametros/Referencias-por-ID-Externo.md) | Apuntar a un registro concreto sin clavar su ID numérico, y cómo adoptar sin duplicar uno que ya existía a mano. |
 
+### [Acceso a los datos en Odoo.sh](entorno/acceso-a-datos-en-odoo-sh/README.md)
+
+Cómo llegar a los datos de un proyecto alojado en Odoo.sh: la interfaz web, una copia en local o la consola del servidor.
+
+| # | Archivo | Por qué leerlo aquí |
+|---|---|---|
+| 17 | [Acceso a los datos en Odoo.sh](entorno/acceso-a-datos-en-odoo-sh/Acceso-a-los-Datos-en-Odoo-sh.md) | El mapa: las cuatro vías de acceso, en qué rama usarlas y qué permite cada rol. |
+| 18 | [Descargar y restaurar un backup de Odoo.sh](entorno/acceso-a-datos-en-odoo-sh/Descargar-y-Restaurar-un-Backup-de-Odoo-sh.md) | Una copia de la base en tu ordenador, con o sin filestore, neutralizada antes de arrancar. |
+| 19 | [Shell y SSH en Odoo.sh](entorno/acceso-a-datos-en-odoo-sh/Shell-y-SSH-en-Odoo-sh.md) | `psql` y `odoo-bin shell` en el servidor de cada rama, y SSH con IP autorizada, también para una IA. |
+
 ---
 
 ## 2. [Backend](backend/README.md)
@@ -60,10 +70,10 @@ Ya en clave de desarrollo, cómo se construyen las herramientas de búsqueda y f
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 17 | [Dominios](backend/busqueda-y-filtros/Dominios.md) | El cimiento: el lenguaje con el que Odoo expresa cualquier filtro. |
-| 18 | [Vista de búsqueda](backend/busqueda-y-filtros/Vista-de-Busqueda.md) | Dónde se declaran los filtros, agrupaciones y campos buscables de un listado. |
-| 19 | [Search Panel](backend/busqueda-y-filtros/Search-Panel.md) | El panel lateral de filtrado por facetas: el tema estrella y el más visual. |
-| 20 | [Dominios dinámicos](backend/busqueda-y-filtros/Dominios-Dinamicos.md) | Filtros que se calculan según el contexto: otro campo, el usuario o una lógica en Python. |
+| 20 | [Dominios](backend/busqueda-y-filtros/Dominios.md) | El cimiento: el lenguaje con el que Odoo expresa cualquier filtro. |
+| 21 | [Vista de búsqueda](backend/busqueda-y-filtros/Vista-de-Busqueda.md) | Dónde se declaran los filtros, agrupaciones y campos buscables de un listado. |
+| 22 | [Search Panel](backend/busqueda-y-filtros/Search-Panel.md) | El panel lateral de filtrado por facetas: el tema estrella y el más visual. |
+| 23 | [Dominios dinámicos](backend/busqueda-y-filtros/Dominios-Dinamicos.md) | Filtros que se calculan según el contexto: otro campo, el usuario o una lógica en Python. |
 
 ### [Botones de acción](backend/botones-de-accion/README.md)
 
@@ -71,7 +81,7 @@ Cómo se añade un botón que ejecuta código propio sobre un registro, y cómo 
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 21 | [Botones de acción en Kanban](backend/botones-de-accion/Botones-de-Accion-en-Kanban.md) | `type="object"`, herencia de vistas con `xpath`, y qué hace Odoo con lo que el método devuelve. |
+| 24 | [Botones de acción en Kanban](backend/botones-de-accion/Botones-de-Accion-en-Kanban.md) | `type="object"`, herencia de vistas con `xpath`, y qué hace Odoo con lo que el método devuelve. |
 
 ### [Notificaciones](backend/notificaciones/README.md)
 
@@ -79,15 +89,15 @@ Cómo avisa Odoo a las personas: el aviso flotante, el diálogo que bloquea, el 
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 22 | [Tipos de notificación](backend/notificaciones/Tipos-de-Notificacion.md) | El mapa: los diez mecanismos, los cuatro ejes que los separan y la tabla de decisión. |
-| 23 | [Notificaciones de interfaz](backend/notificaciones/Notificaciones-de-Interfaz.md) | El aviso flotante: `display_notification` desde Python y el servicio `notification` desde JavaScript. |
-| 24 | [Errores y avisos bloqueantes](backend/notificaciones/Errores-y-Avisos.md) | Las excepciones que el cliente sabe presentar, y por qué un `raise` deshace la transacción entera. |
-| 25 | [Chatter, mensajes y seguidores](backend/notificaciones/Chatter-y-Seguidores.md) | El historial del registro: `message_post`, subtipos, seguidores y rastreo de campos. |
-| 26 | [Plantillas de correo](backend/notificaciones/Plantillas-de-Correo.md) | `mail.template`: renderizado, cola de envío, adjuntos e idioma del destinatario. |
-| 27 | [Actividades](backend/notificaciones/Actividades.md) | El aviso que además es trabajo: `activity_schedule`, tipos, cierre y cadenas. |
-| 28 | [Tiempo real con el bus](backend/notificaciones/Tiempo-Real-con-el-Bus.md) | El empujón al navegador abierto: `_bus_send`, `bus_service`, canales propios y el envío tras el *commit*. |
-| 29 | [Notificaciones push del navegador](backend/notificaciones/Notificaciones-Push-del-Navegador.md) | El aviso con Odoo cerrado: suscripciones, claves VAPID y el cron de envío. |
-| 30 | [Notificaciones sin código](backend/notificaciones/Notificaciones-sin-Codigo.md) | Acciones automatizadas: plantillas, actividades, seguidores y *webhooks* configurados desde la interfaz. |
+| 25 | [Tipos de notificación](backend/notificaciones/Tipos-de-Notificacion.md) | El mapa: los diez mecanismos, los cuatro ejes que los separan y la tabla de decisión. |
+| 26 | [Notificaciones de interfaz](backend/notificaciones/Notificaciones-de-Interfaz.md) | El aviso flotante: `display_notification` desde Python y el servicio `notification` desde JavaScript. |
+| 27 | [Errores y avisos bloqueantes](backend/notificaciones/Errores-y-Avisos.md) | Las excepciones que el cliente sabe presentar, y por qué un `raise` deshace la transacción entera. |
+| 28 | [Chatter, mensajes y seguidores](backend/notificaciones/Chatter-y-Seguidores.md) | El historial del registro: `message_post`, subtipos, seguidores y rastreo de campos. |
+| 29 | [Plantillas de correo](backend/notificaciones/Plantillas-de-Correo.md) | `mail.template`: renderizado, cola de envío, adjuntos e idioma del destinatario. |
+| 30 | [Actividades](backend/notificaciones/Actividades.md) | El aviso que además es trabajo: `activity_schedule`, tipos, cierre y cadenas. |
+| 31 | [Tiempo real con el bus](backend/notificaciones/Tiempo-Real-con-el-Bus.md) | El empujón al navegador abierto: `_bus_send`, `bus_service`, canales propios y el envío tras el *commit*. |
+| 32 | [Notificaciones push del navegador](backend/notificaciones/Notificaciones-Push-del-Navegador.md) | El aviso con Odoo cerrado: suscripciones, claves VAPID y el cron de envío. |
+| 33 | [Notificaciones sin código](backend/notificaciones/Notificaciones-sin-Codigo.md) | Acciones automatizadas: plantillas, actividades, seguidores y *webhooks* configurados desde la interfaz. |
 
 ### [Integración con sistemas externos](backend/integracion-con-sistemas-externos/README.md)
 
@@ -95,11 +105,11 @@ Cómo conectar Odoo con otros sistemas en las dos direcciones —que otros llame
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 31 | [API externa de Odoo](backend/integracion-con-sistemas-externos/API-Externa-de-Odoo.md) | La puerta que Odoo ya trae: JSON-2 y la clásica XML-RPC, con ejemplos de lectura y escritura. |
-| 32 | [Claves de API y usuarios de integración](backend/integracion-con-sistemas-externos/Claves-de-API-y-Usuarios-de-Integracion.md) | Autenticar una integración sin usar la contraseña de nadie y con permisos mínimos. |
-| 33 | [Endpoints REST con controladores](backend/integracion-con-sistemas-externos/Endpoints-REST-con-Controladores.md) | Tu propio contrato y webhooks: controladores, autenticación y códigos HTTP. |
-| 34 | [Llamar a APIs externas desde Odoo](backend/integracion-con-sistemas-externos/Llamar-a-APIs-Externas-desde-Odoo.md) | Tiempos límite, reintentos y por qué una llamada externa no se deshace con el rollback. |
-| 35 | [Manejo de errores en integraciones](backend/integracion-con-sistemas-externos/Manejo-de-Errores-en-Integraciones.md) | Clasificar errores, idempotencia, cola de pendientes y qué hacer con lo fallido. |
+| 34 | [API externa de Odoo](backend/integracion-con-sistemas-externos/API-Externa-de-Odoo.md) | La puerta que Odoo ya trae: JSON-2 y la clásica XML-RPC, con ejemplos de lectura y escritura. |
+| 35 | [Claves de API y usuarios de integración](backend/integracion-con-sistemas-externos/Claves-de-API-y-Usuarios-de-Integracion.md) | Autenticar una integración sin usar la contraseña de nadie y con permisos mínimos. |
+| 36 | [Endpoints REST con controladores](backend/integracion-con-sistemas-externos/Endpoints-REST-con-Controladores.md) | Tu propio contrato y webhooks: controladores, autenticación y códigos HTTP. |
+| 37 | [Llamar a APIs externas desde Odoo](backend/integracion-con-sistemas-externos/Llamar-a-APIs-Externas-desde-Odoo.md) | Tiempos límite, reintentos y por qué una llamada externa no se deshace con el rollback. |
+| 38 | [Manejo de errores en integraciones](backend/integracion-con-sistemas-externos/Manejo-de-Errores-en-Integraciones.md) | Clasificar errores, idempotencia, cola de pendientes y qué hacer con lo fallido. |
 
 ---
 
@@ -111,10 +121,10 @@ La parte del cliente web que se ejecuta en el navegador: estructura de un módul
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 36 | [Estructura y assets](frontend/frontend-js/Estructura-y-Assets.md) | Dónde van los ficheros, cómo se declaran en el manifest y cómo ver los cambios. |
-| 37 | [Componentes OWL](frontend/frontend-js/Componentes-OWL.md) | Clase, estado reactivo, props, ciclo de vida y servicios de Odoo. |
-| 38 | [Plantillas QWeb de cliente](frontend/frontend-js/Plantillas-QWeb-de-Cliente.md) | El lenguaje de plantillas de cada componente y cómo heredar una existente. |
-| 39 | [SCSS y clases CSS](frontend/frontend-js/SCSS-y-Clases-CSS.md) | Estilos acotados, y cómo resolver los choques con Bootstrap y con Odoo. |
+| 39 | [Estructura y assets](frontend/frontend-js/Estructura-y-Assets.md) | Dónde van los ficheros, cómo se declaran en el manifest y cómo ver los cambios. |
+| 40 | [Componentes OWL](frontend/frontend-js/Componentes-OWL.md) | Clase, estado reactivo, props, ciclo de vida y servicios de Odoo. |
+| 41 | [Plantillas QWeb de cliente](frontend/frontend-js/Plantillas-QWeb-de-Cliente.md) | El lenguaje de plantillas de cada componente y cómo heredar una existente. |
+| 42 | [SCSS y clases CSS](frontend/frontend-js/SCSS-y-Clases-CSS.md) | Estilos acotados, y cómo resolver los choques con Bootstrap y con Odoo. |
 
 ### [Systray](frontend/systray/README.md)
 
@@ -122,7 +132,7 @@ Cómo se añade un icono propio a la barra de navegación superior, con su propi
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 40 | [Systray](frontend/systray/Systray.md) | El registro `systray`, el componente Owl, de dónde salen los datos y cómo se declara en el manifest. |
+| 43 | [Systray](frontend/systray/Systray.md) | El registro `systray`, el componente Owl, de dónde salen los datos y cómo se declara en el manifest. |
 
 ### [Bus de eventos de OWL](frontend/bus-de-eventos-owl/README.md)
 
@@ -130,7 +140,7 @@ Cómo dos componentes que no se conocen entre sí —por ejemplo, un botón de u
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 41 | [El bus de eventos de OWL (env.bus)](frontend/bus-de-eventos-owl/Bus-de-Eventos-OWL.md) | `trigger`, `useBus`, `patch()` y `record.load()`, con ejemplo guiado de principio a fin. |
+| 44 | [El bus de eventos de OWL (env.bus)](frontend/bus-de-eventos-owl/Bus-de-Eventos-OWL.md) | `trigger`, `useBus`, `patch()` y `record.load()`, con ejemplo guiado de principio a fin. |
 
 ---
 
@@ -142,8 +152,8 @@ Cómo se marcan los puntos de entrega de un proyecto y, si el pedido de venta lo
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 42 | [Hitos de proyecto](proyecto-y-comunidad/hitos-de-proyecto/Hitos-de-Proyecto.md) | El concepto, la activación global y por proyecto, la herencia a subtareas y el campo que se vacía sin avisar. |
-| 43 | [Facturación por hitos](proyecto-y-comunidad/hitos-de-proyecto/Facturacion-por-Hitos.md) | La cadena producto → línea de pedido → hito, los porcentajes y los errores que dan una factura equivocada. |
+| 45 | [Hitos de proyecto](proyecto-y-comunidad/hitos-de-proyecto/Hitos-de-Proyecto.md) | El concepto, la activación global y por proyecto, la herencia a subtareas y el campo que se vacía sin avisar. |
+| 46 | [Facturación por hitos](proyecto-y-comunidad/hitos-de-proyecto/Facturacion-por-Hitos.md) | La cadena producto → línea de pedido → hito, los porcentajes y los errores que dan una factura equivocada. |
 
 ### [Contribuir un fix a Odoo y a la OCA](proyecto-y-comunidad/contribucion-a-odoo-y-oca/README.md)
 
@@ -151,8 +161,8 @@ Qué hacer cuando el bug no está en código propio: cómo se propone y se acept
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 44 | [Contribuir un fix al núcleo de Odoo](proyecto-y-comunidad/contribucion-a-odoo-y-oca/Contribuir-un-Fix-al-Nucleo-de-Odoo.md) | El caso más estricto: el fabricante revisa cada cambio y exige firmar un acuerdo de contribución. |
-| 45 | [Contribuir un fix a un módulo de la OCA](proyecto-y-comunidad/contribucion-a-odoo-y-oca/Contribuir-un-Fix-a-un-Modulo-OCA.md) | El caso más abierto: revisión por mantenedores de la comunidad, con linters automáticos más exigentes que compensan la ausencia de un único fabricante. |
+| 47 | [Contribuir un fix al núcleo de Odoo](proyecto-y-comunidad/contribucion-a-odoo-y-oca/Contribuir-un-Fix-al-Nucleo-de-Odoo.md) | El caso más estricto: el fabricante revisa cada cambio y exige firmar un acuerdo de contribución. |
+| 48 | [Contribuir un fix a un módulo de la OCA](proyecto-y-comunidad/contribucion-a-odoo-y-oca/Contribuir-un-Fix-a-un-Modulo-OCA.md) | El caso más abierto: revisión por mantenedores de la comunidad, con linters automáticos más exigentes que compensan la ausencia de un único fabricante. |
 
 ---
 
