@@ -150,7 +150,7 @@ El razonamiento completo y las alternativas para gestionar secretos están en [P
 | Lugar | Se versiona | Para qué |
 |---|---|---|
 | `.gitignore` del repositorio | Sí, lo comparte el equipo | Lo que ignora **todo el proyecto**: compilación, dependencias, `.env`. |
-| `.git/info/exclude` | No, es local de ese clon | Exclusiones personales de un solo repositorio, sin tocar nada compartido. |
+| [`.git/info/exclude`](git-info-exclude.md) | No, es local de ese clon | Exclusiones personales de un solo repositorio, sin tocar nada compartido. |
 | Ignore global (`core.excludesFile`) | No, es de tu usuario | Manías del entorno que valen para todos tus repositorios. |
 
 Configurar el ignore global una vez:

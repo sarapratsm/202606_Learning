@@ -27,6 +27,7 @@ El ciclo que repetirás cada día: editar, preparar, confirmar.
 | 4 | [Área de preparación](Area-de-preparacion.md) | Elegir qué cambios entran en cada commit (`add`). |
 | 5 | [Commits](Commits.md) | Guardar cambios en el historial con mensajes claros. |
 | 6 | [.gitignore](gitignore.md) | Mantener fuera del historial lo que no debe versionarse. |
+| 7 | [.git/info/exclude](git-info-exclude.md) | Ignorar archivos solo en tu copia local, sin tocar el `.gitignore` del equipo. |
 
 ### 3. Ramas y combinación
 
@@ -34,9 +35,9 @@ Trabajar en paralelo y volver a juntar el trabajo.
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 7 | [Ramas](Ramas.md) | Crear líneas de trabajo independientes para no romper lo que funciona. |
-| 8 | [git switch](Switch.md) | Moverte entre ramas y crearlas con el comando moderno y seguro. |
-| 9 | [Fusión y conflictos](Fusion-y-conflictos.md) | Combinar ramas y resolver los choques cuando los hay. |
+| 8 | [Ramas](Ramas.md) | Crear líneas de trabajo independientes para no romper lo que funciona. |
+| 9 | [git switch](Switch.md) | Moverte entre ramas y crearlas con el comando moderno y seguro. |
+| 10 | [Fusión y conflictos](Fusion-y-conflictos.md) | Combinar ramas y resolver los choques cuando los hay. |
 
 ### 4. Trabajar con remotos
 
@@ -44,8 +45,8 @@ Compartir tu trabajo y recibir el de los demás.
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 10 | [Remotos](Remotos.md) | Sincronizar con un servidor (`push`, `pull`, `fetch`) para colaborar. |
-| 11 | [Tokens de acceso en remotos](Tokens-de-Acceso-en-Remotos.md) | La credencial que autentica ese `push`/`pull` por HTTPS, y cómo renovarla cuando caduca o se revoca. |
+| 11 | [Remotos](Remotos.md) | Sincronizar con un servidor (`push`, `pull`, `fetch`) para colaborar. |
+| 12 | [Tokens de acceso en remotos](Tokens-de-Acceso-en-Remotos.md) | La credencial que autentica ese `push`/`pull` por HTTPS, y cómo renovarla cuando caduca o se revoca. |
 
 ### 5. Deshacer cambios
 
@@ -53,7 +54,7 @@ Corregir errores según en qué punto estén.
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 12 | [Deshacer cambios](Deshacer-cambios.md) | `restore`, `revert` y `reset`: la herramienta correcta para cada error. |
+| 13 | [Deshacer cambios](Deshacer-cambios.md) | `restore`, `revert` y `reset`: la herramienta correcta para cada error. |
 
 ### 6. Técnicas avanzadas
 
@@ -61,12 +62,12 @@ Cuando ya dominas el flujo básico y quieres más control sobre el historial.
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 13 | [Rebase](Rebase.md) | Reescribir el historial para dejarlo recto y limpio. Alternativa a `merge`. |
-| 14 | [Stash](Stash.md) | Apartar trabajo a medias para cambiar de tarea sin hacer un commit. |
-| 15 | [Cherry-pick](Cherry-pick.md) | Llevar un commit suelto de una rama a otra. |
-| 16 | [Tags y versiones](Tags-y-versiones.md) | Marcar puntos del historial como versiones publicadas (`v1.0.0`). |
-| 17 | [Submódulos](Submodulos.md) | Incluir un repositorio dentro de otro, fijado a una versión concreta. |
-| 18 | [git bisect](git-bisect.md) | Encontrar automáticamente el commit que introdujo un error. |
+| 14 | [Rebase](Rebase.md) | Reescribir el historial para dejarlo recto y limpio. Alternativa a `merge`. |
+| 15 | [Stash](Stash.md) | Apartar trabajo a medias para cambiar de tarea sin hacer un commit. |
+| 16 | [Cherry-pick](Cherry-pick.md) | Llevar un commit suelto de una rama a otra. |
+| 17 | [Tags y versiones](Tags-y-versiones.md) | Marcar puntos del historial como versiones publicadas (`v1.0.0`). |
+| 18 | [Submódulos](Submodulos.md) | Incluir un repositorio dentro de otro, fijado a una versión concreta. |
+| 19 | [git bisect](git-bisect.md) | Encontrar automáticamente el commit que introdujo un error. |
 
 ### 7. Colaboración y automatización
 
@@ -74,9 +75,9 @@ Cómo se usa Git en equipo y cómo se automatizan las comprobaciones.
 
 | # | Archivo | Por qué leerlo aquí |
 |---|---|---|
-| 19 | [Git Flow](Git-Flow.md) | Un modelo de ramas con roles fijos para ordenar el trabajo en equipo. |
-| 20 | [Pull requests](Pull-requests.md) | Proponer y revisar cambios antes de fusionarlos. El corazón del trabajo en equipo. |
-| 21 | [GitHub Actions](GitHub-Actions.md) | Automatizar tests y despliegues con cada cambio (CI/CD). |
+| 20 | [Git Flow](Git-Flow.md) | Un modelo de ramas con roles fijos para ordenar el trabajo en equipo. |
+| 21 | [Pull requests](Pull-requests.md) | Proponer y revisar cambios antes de fusionarlos. El corazón del trabajo en equipo. |
+| 22 | [GitHub Actions](GitHub-Actions.md) | Automatizar tests y despliegues con cada cambio (CI/CD). |
 
 ---
 
@@ -94,6 +95,7 @@ Cómo se usa Git en equipo y cómo se automatizan las comprobaciones.
 - [Área de preparación](Area-de-preparacion.md)
 - [Commits](Commits.md)
 - [.gitignore](gitignore.md)
+- [.git/info/exclude](git-info-exclude.md)
 
 **Ramas y combinación**
 - [Ramas](Ramas.md)
@@ -135,6 +137,7 @@ Cómo se usa Git en equipo y cómo se automatizan las comprobaciones.
 | Quiero un historial lineal antes de abrir el pull request | [Rebase](Rebase.md) |
 | Necesito un solo commit en otra rama | [Cherry-pick](Cherry-pick.md) |
 | Un fichero con secretos ya está versionado | [.gitignore](gitignore.md) |
+| Quiero ignorar un archivo solo en mi máquina, sin tocar el `.gitignore` | [.git/info/exclude](git-info-exclude.md) |
 | El `push` por HTTPS pide credenciales que ya no valen | [Tokens de acceso en remotos](Tokens-de-Acceso-en-Remotos.md) |
 | No sé qué commit introdujo un fallo | [git bisect](git-bisect.md) |
 
