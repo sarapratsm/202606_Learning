@@ -53,7 +53,7 @@ Subcarpetas de agrupación existentes (un tema nuevo que encaje en una de ellas 
 - `desarrollo-web/`: `backend-dotnet/`, `frontend/`, `publicacion/`.
 - `seguridad/`: `acceso/`, `secretos/`, `privacidad-y-legal/`.
 - `devops/`: `github/`.
-- `odoo/`: `entorno/`, `backend/`, `frontend/`, `proyecto-y-comunidad/`.
+- `odoo/`: `hosting/` (una carpeta por plataforma: `odoo-sh/`...), `backend/`, `funcional/`. El resto de sus carpetas (`fundamentos/`, `pruebas-seguras/`, `frontend/`, `contribucion/`) son temas con las fichas dentro.
 
 - Antes de crear la carpeta del tema, **decide en qué categoría encaja** mirando las categorías existentes (y las colecciones que ya contienen, para calibrar). Si el tema encaja en varias o en ninguna, **pregúntalo** a la usuaria en vez de asumir.
 - Si el tema justifica una categoría nueva, créala igual que las demás (kebab-case) y añádele su propio `README.md` índice.

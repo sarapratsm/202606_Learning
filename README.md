@@ -65,7 +65,7 @@ Colección personal de guías de tecnología en español, organizadas por catego
 ### [Odoo](odoo/README.md)
 - Fundamentos de arquitectura del ERP
 - Entornos de prueba seguros sobre bases de datos en producción
-- Acceso a los datos de un proyecto en Odoo.sh (backups en local, Shell con psql y odoo-bin shell, SSH)
+- Hosting: acceso a los datos de un proyecto en Odoo.sh (backups en local, Shell con psql y odoo-bin shell, SSH)
 - Búsquedas y filtros avanzados (dominios, search panel, filtros dinámicos)
 - Gestión de parámetros de configuración (odoo.conf, parámetros del sistema, ajustes, IDs externos)
 - Mecanismos de notificación (avisos flotantes, excepciones, chatter, seguidores, plantillas de correo, actividades, bus en tiempo real, push del navegador y acciones automatizadas)

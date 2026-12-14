@@ -1,6 +1,6 @@
 # Odoo: backend — Guías
 
-Desarrollo del lado servidor de Odoo: cómo se filtran los listados, cómo se dispara código propio desde una vista, cómo avisa el sistema a las personas y cómo se conecta Odoo con otros sistemas.
+Desarrollo del lado servidor de Odoo: cómo se manejan los registros, cómo se construyen las vistas y sus filtros, dónde se guarda cada valor configurable, cómo avisa el sistema a las personas y cómo se conecta Odoo con otros sistemas.
 
 ---
 
@@ -8,11 +8,12 @@ Desarrollo del lado servidor de Odoo: cómo se filtran los listados, cómo se di
 
 | # | Tema | Por qué leerlo aquí |
 |---|---|---|
-| 1 | [Búsqueda y filtros](busqueda-y-filtros/README.md) | Dominios, vista de búsqueda y search panel: el lenguaje de filtros que reaparece en todo lo demás. |
-| 2 | [Botones de acción](botones-de-accion/README.md) | Ejecutar un método propio desde una vista y heredar esa vista con `xpath`. |
-| 3 | [Notificaciones](notificaciones/README.md) | Avisos flotantes, errores, *chatter*, plantillas de correo y actividades: cómo informar del resultado de lo que hace el código. |
-| 4 | [Integración con sistemas externos](integracion-con-sistemas-externos/README.md) | API externa, claves, endpoints REST, llamadas salientes y manejo de errores. |
+| 1 | [Modelos y datos](modelos-y-datos/README.md) | Recordsets, valores por defecto e IDs externos: lo que se usa en cualquier código que toque registros. |
+| 2 | [Vistas y filtros](vistas-y-filtros/README.md) | Dominios, vista de búsqueda, search panel y botones que ejecutan un método propio. |
+| 3 | [Configuración](configuracion/README.md) | `odoo.conf`, parámetros del sistema, ajustes y configuración por compañía: dónde vive cada valor. |
+| 4 | [Notificaciones](notificaciones/README.md) | Avisos flotantes, errores, *chatter*, plantillas de correo y actividades: cómo informar del resultado de lo que hace el código. |
+| 5 | [Integración con sistemas externos](integracion-con-sistemas-externos/README.md) | API externa, claves, endpoints REST, llamadas salientes y manejo de errores. |
 
 ---
 
-> Bloque anterior: [Entorno](../entorno/README.md). Siguiente: [Frontend](../frontend/README.md).
+> Antes de empezar: [Fundamentos](../fundamentos/README.md). Para la parte que se ejecuta en el navegador: [Frontend](../frontend/README.md).

@@ -83,7 +83,7 @@ Dos detalles que conviene conocer para diagnosticar:
 - **Las claves VAPID se generan una vez y no se deben cambiar.** Si se regeneran (por ejemplo, al borrar los parámetros del sistema en una copia de base de datos), todas las suscripciones existentes quedan inválidas y los usuarios tienen que volver a aceptar el permiso.
 - **El envío lo hace un cron** que procesa la cola `mail.push`. Si el cron está desactivado o atascado, los pushes se acumulan y no sale ninguno. Cuando un servicio de push responde que la suscripción ya no existe (el usuario borró los datos del navegador, por ejemplo), Odoo elimina ese `mail.push.device`.
 
-> **Copias de base de datos.** En una copia de producción para pruebas, las suscripciones de `mail.push.device` siguen apuntando a los navegadores reales de las personas. Si el cron de push está activo en la copia, **les llegarán avisos de pruebas al móvil**. Neutralizar la base de datos debe incluir vaciar esa tabla o desactivar el cron: ver [Neutralizar la base de datos](../../entorno/pruebas-seguras/Neutralizar-Base-de-Datos.md).
+> **Copias de base de datos.** En una copia de producción para pruebas, las suscripciones de `mail.push.device` siguen apuntando a los navegadores reales de las personas. Si el cron de push está activo en la copia, **les llegarán avisos de pruebas al móvil**. Neutralizar la base de datos debe incluir vaciar esa tabla o desactivar el cron: ver [Neutralizar la base de datos](../../pruebas-seguras/Neutralizar-Base-de-Datos.md).
 
 ---
 

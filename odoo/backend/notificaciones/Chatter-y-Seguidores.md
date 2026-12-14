@@ -249,7 +249,7 @@ Cuando un mensaje se entrega a un seguidor, el canal sale del campo `notificatio
 
 Cada quien lo configura en sus preferencias, y quienes son usuarios de portal o externos tienen forzosamente `email` (no tienen acceso a la campana). Tu código **no puede** elegir el canal: `message_post` no tiene un parámetro para eso.
 
-Esto es lo primero que hay que mirar ante un "no me llegan los correos de Odoo": muy a menudo no hay ningún problema de correo, simplemente esa persona tiene `inbox` y los avisos están esperando en su campana. Se comprueba en *Ajustes → Usuarios*, campo "Notification" (visible con el [modo desarrollador](../../entorno/fundamentos/Modo-Desarrollador.md) activado).
+Esto es lo primero que hay que mirar ante un "no me llegan los correos de Odoo": muy a menudo no hay ningún problema de correo, simplemente esa persona tiene `inbox` y los avisos están esperando en su campana. Se comprueba en *Ajustes → Usuarios*, campo "Notification" (visible con el [modo desarrollador](../../fundamentos/Modo-Desarrollador.md) activado).
 
 Y un detalle que sorprende: **quien publica un mensaje no se lo autonotifica**. Si Jordi escribe en el pedido, Jordi no recibe copia, aunque sea seguidor. Se puede forzar con `notify_author=True`, pero rara vez es lo que se quiere.
 

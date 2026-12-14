@@ -69,7 +69,7 @@ En Odoo, crea un usuario interno dedicado (por ejemplo «Asistente IA», `asiste
 
 Sin Contabilidad, sin Ajustes, sin permisos de administración. Después, con la sesión de ese usuario, genera una clave en Preferencias → Seguridad de la cuenta → Nueva clave de API, y guárdala fuera del código. El detalle (caducidad, rotación, reglas de registro) está en [Claves de API y usuarios de integración](../../odoo/backend/integracion-con-sistemas-externos/Claves-de-API-y-Usuarios-de-Integracion.md).
 
-> **Prueba primero contra una copia.** Conecta el servidor a una base de pruebas neutralizada antes que a producción: ahí verás qué pregunta el modelo y qué hace, sin consecuencias. Cómo prepararla: [Pruebas seguras](../../odoo/entorno/pruebas-seguras/README.md).
+> **Prueba primero contra una copia.** Conecta el servidor a una base de pruebas neutralizada antes que a producción: ahí verás qué pregunta el modelo y qué hace, sin consecuencias. Cómo prepararla: [Pruebas seguras](../../odoo/pruebas-seguras/README.md).
 
 ## Paso 2: el cliente de Odoo dentro del servidor
 

@@ -69,13 +69,13 @@ import os
 API_KEY = os.environ["ODOO_API_KEY"]   # falla en alto y claro si falta
 ```
 
-Cuando el secreto debe vivir dentro de Odoo (por ejemplo, la clave de una API externa que Odoo consume), se guarda en un parámetro del sistema (`ir.config_parameter`) accesible solo para administración. Cómo funciona ese almacén está en [Parámetros del sistema](../../entorno/configuracion-parametros/Parametros-del-Sistema.md).
+Cuando el secreto debe vivir dentro de Odoo (por ejemplo, la clave de una API externa que Odoo consume), se guarda en un parámetro del sistema (`ir.config_parameter`) accesible solo para administración. Cómo funciona ese almacén está en [Parámetros del sistema](../configuracion/Parametros-del-Sistema.md).
 
 ## Buenas prácticas avanzadas
 
 - **Planifica la rotación antes de necesitarla.** Una clave que caduca un domingo a las 3:00 rompe la integración sin que nadie mire. Anota la fecha, crea la clave nueva con solapamiento y revoca la antigua cuando la nueva ya funcione.
 - **Revoca de inmediato ante cualquier duda.** Revocar una clave es barato y reversible (creas otra); una filtración no revocada no.
-- **Separa claves por entorno.** Producción, *staging* y desarrollo tienen claves y usuarios distintos. Una prueba mal configurada no debe poder escribir en producción. Más sobre entornos en [Entornos: desarrollo, staging y producción](../../entorno/pruebas-seguras/Entornos-dev-staging-produccion.md).
+- **Separa claves por entorno.** Producción, *staging* y desarrollo tienen claves y usuarios distintos. Una prueba mal configurada no debe poder escribir en producción. Más sobre entornos en [Entornos: desarrollo, staging y producción](../../pruebas-seguras/Entornos-dev-staging-produccion.md).
 - **Audita lo que hace el usuario de integración.** Al ser un usuario propio, el chatter y los campos `create_uid`/`write_uid` de cada registro indican qué creó o modificó la integración, lo que separa un fallo suyo de un cambio humano.
 - **Cuidado con `sudo()` en tus propios endpoints.** Un controlador personalizado que usa `sudo()` ignora los permisos del usuario de integración y anula todo lo anterior. Úsalo solo cuando sea imprescindible y valida la entrada.
 

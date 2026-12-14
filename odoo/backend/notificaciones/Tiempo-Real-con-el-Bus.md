@@ -16,7 +16,7 @@ Sin el bus, la única forma sería que cada navegador preguntase al servidor cad
 
 - **Avisar a otra persona en el mismo segundo**: Jordi tiene Odoo abierto y debe enterarse de que el pedido SO0042 acaba de confirmarse.
 - **Refrescar una vista** cuando el dato cambia en otra sesión: un panel de pedidos pendientes que se actualiza solo.
-- **Componentes propios en tiempo real**: el contador de un icono del [systray](../../frontend/systray/README.md) que sube cuando entra un pedido.
+- **Componentes propios en tiempo real**: el contador de un icono del [systray](../../frontend/Systray.md) que sube cuando entra un pedido.
 
 Y **no** se usa para nada que no pueda perderse. El bus solo entrega a sesiones conectadas (o que se reconectan en unos pocos minutos): si Jordi no tenía Odoo abierto, el aviso no le llega nunca. Lo que tiene que sobrevivir va por [chatter](Chatter-y-Seguidores.md), [correo](Plantillas-de-Correo.md) o [actividad](Actividades.md), y el bus como mucho lo acompaña.
 

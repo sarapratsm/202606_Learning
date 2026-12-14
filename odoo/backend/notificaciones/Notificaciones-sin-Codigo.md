@@ -24,7 +24,7 @@ Y cuándo **no**: cuando la lógica tiene ramas complejas, necesita tests o muev
 
 ## Dónde se configura
 
-Las acciones automatizadas están en **Ajustes → Técnico → Automatización → Reglas de automatización** (con el [modo desarrollador](../../entorno/fundamentos/Modo-Desarrollador.md) activado), y requieren el módulo `base_automation`, que en muchas instalaciones ya está instalado como dependencia. Cada regla tiene tres partes:
+Las acciones automatizadas están en **Ajustes → Técnico → Automatización → Reglas de automatización** (con el [modo desarrollador](../../fundamentos/Modo-Desarrollador.md) activado), y requieren el módulo `base_automation`, que en muchas instalaciones ya está instalado como dependencia. Cada regla tiene tres partes:
 
 | Parte | Qué decide | Ejemplo |
 |---|---|---|
@@ -32,7 +32,7 @@ Las acciones automatizadas están en **Ajustes → Técnico → Automatización 
 | **Disparador** | Cuándo se evalúa | El estado cambia a «Enviado» |
 | **Acciones** | Qué hace | Enviar la plantilla de seguimiento al cliente |
 
-Además se puede añadir un **dominio** (las condiciones que debe cumplir el registro antes y después del cambio), escrito con el editor visual de [dominios](../busqueda-y-filtros/Dominios.md).
+Además se puede añadir un **dominio** (las condiciones que debe cumplir el registro antes y después del cambio), escrito con el editor visual de [dominios](../vistas-y-filtros/Dominios.md).
 
 ## Los disparadores
 
@@ -116,7 +116,7 @@ Una regla que empezó siendo configuración y ha acumulado código Python dentro
 
 ## Buenas prácticas avanzadas
 
-- **Exporta las reglas que importan a un módulo de datos.** Una regla creada a mano vive solo en esa base de datos: no está en git, no pasa por revisión y desaparece si se reinstala. Cuando una regla se vuelve crítica, declárala en XML dentro de un módulo (`base.automation` e `ir.actions.server` son registros normales), con un [ID externo](../../entorno/configuracion-parametros/Referencias-por-ID-Externo.md) estable.
+- **Exporta las reglas que importan a un módulo de datos.** Una regla creada a mano vive solo en esa base de datos: no está en git, no pasa por revisión y desaparece si se reinstala. Cuando una regla se vuelve crítica, declárala en XML dentro de un módulo (`base.automation` e `ir.actions.server` son registros normales), con un [ID externo](../modelos-y-datos/Referencias-por-ID-Externo.md) estable.
 - **Vigila los disparos en cascada.** Una regla que escribe en el registro puede disparar otra regla «al actualizar», que escribe a su vez... Odoo evita los bucles infinitos sobre el mismo registro y regla, pero no las cadenas largas entre reglas distintas. Documenta qué campos escribe cada regla y evita que una regla de notificación modifique datos.
 - **Prueba las reglas basadas en tiempo en una copia, adelantando las fechas.** Esperar tres días para ver si funciona no es una estrategia. En una base de pruebas, cambia la fecha de confirmación de un pedido a hace cuatro días y ejecuta a mano el cron de reglas: verás en minutos si el dominio es el correcto.
 - **Prefiere plantillas a texto escrito en la regla.** Una acción que envía una `mail.template` se traduce, se previsualiza y se edita en un solo sitio. Un texto pegado dentro de una acción de código no se traduce y nadie lo encuentra cuando hay que cambiarlo.

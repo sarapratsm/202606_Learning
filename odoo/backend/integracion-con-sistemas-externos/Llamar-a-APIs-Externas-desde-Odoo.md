@@ -66,7 +66,7 @@ Qué hace cada pieza:
 - **`timeout` siempre.** `requests` **no** tiene tiempo límite por defecto: sin él, un servidor que no responde deja el proceso de Odoo bloqueado indefinidamente y, con unos pocos casos, agota todos los *workers*. Se pasa una tupla: tiempo para conectar y tiempo para leer.
 - **`raise_for_status()`** convierte un 4xx/5xx en una excepción; sin él, un error del otro lado pasaría como una respuesta «normal».
 - **Tres tipos de fallo, tres mensajes.** El usuario ve un mensaje comprensible (`UserError`); el detalle técnico va al log.
-- **La URL y el token no están en el código**: salen de parámetros del sistema ([Parámetros del sistema](../../entorno/configuracion-parametros/Parametros-del-Sistema.md)), así que cambian por entorno sin tocar el módulo.
+- **La URL y el token no están en el código**: salen de parámetros del sistema ([Parámetros del sistema](../configuracion/Parametros-del-Sistema.md)), así que cambian por entorno sin tocar el módulo.
 
 ## Reintentos para fallos transitorios
 

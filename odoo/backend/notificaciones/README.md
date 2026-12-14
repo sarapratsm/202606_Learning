@@ -26,4 +26,4 @@ Empieza por el mapa: es el que decide qué ficha necesitas. Las demás se apoyan
 
 ---
 
-> Piezas relacionadas en esta misma carpeta: [Fundamentos de Odoo](../../entorno/fundamentos/README.md) para entender los modelos y el modo desarrollador que estas fichas dan por sabidos, [Configuración de parámetros](../../entorno/configuracion-parametros/README.md) para no dejar clavados en el código los valores que un aviso necesita, y [Pruebas seguras](../../entorno/pruebas-seguras/README.md) —imprescindible antes de probar envíos de correo sobre una copia de producción.
+> Piezas relacionadas: [Fundamentos de Odoo](../../fundamentos/README.md) para entender los modelos y el modo desarrollador que estas fichas dan por sabidos, [Configuración de parámetros](../configuracion/README.md) para no dejar clavados en el código los valores que un aviso necesita, y [Pruebas seguras](../../pruebas-seguras/README.md) —imprescindible antes de probar envíos de correo sobre una copia de producción.

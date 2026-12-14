@@ -302,11 +302,11 @@ Este es el patrón que usan los botones "Enviar por correo" de Odoo, y casi siem
 
 En orden, porque el 90 % de los casos se resuelve en los tres primeros pasos:
 
-1. **¿Existe el `mail.mail`?** *Ajustes → Técnico → Correo electrónico → Correos electrónicos* (hace falta el [modo desarrollador](../../entorno/fundamentos/Modo-Desarrollador.md)). Si no hay registro, el problema no es de correo: es que el código no llegó a crearlo.
+1. **¿Existe el `mail.mail`?** *Ajustes → Técnico → Correo electrónico → Correos electrónicos* (hace falta el [modo desarrollador](../../fundamentos/Modo-Desarrollador.md)). Si no hay registro, el problema no es de correo: es que el código no llegó a crearlo.
 2. **¿En qué estado está?** Si es `outgoing` y no avanza, el cron no está corriendo o su intervalo es muy largo. Si es `exception`, el campo `failure_reason` tiene el error del SMTP en crudo.
 3. **¿Hay destinatario?** Un `partner_to` que se renderiza a nada produce un correo sin destinatario. Suele ser un contacto sin campo `email`.
 4. **¿Está configurado el servidor de salida?** *Ajustes → Técnico → Correo electrónico → Servidores de correo saliente*, con su botón de "Probar conexión".
-5. **¿Es una base de pruebas neutralizada?** En una copia neutralizada el envío está desactivado a propósito, precisamente para no escribir a clientes reales desde un entorno de pruebas. Ver [Neutralizar la base de datos](../../entorno/pruebas-seguras/Neutralizar-Base-de-Datos.md).
+5. **¿Es una base de pruebas neutralizada?** En una copia neutralizada el envío está desactivado a propósito, precisamente para no escribir a clientes reales desde un entorno de pruebas. Ver [Neutralizar la base de datos](../../pruebas-seguras/Neutralizar-Base-de-Datos.md).
 6. **¿Y el log del servidor?** Los fallos de SMTP se registran ahí con detalle.
 
 Un correo en `exception` se puede reintentar desde su propia ficha, con el botón de reenviar. Y `auto_delete` merece una nota: cuando está activo, el `mail.mail` se borra tras enviarse, así que **no habrá rastro que mirar**. Ahorra espacio y complica la depuración; en una plantilla nueva conviene dejarlo desactivado hasta que el flujo esté rodado.
