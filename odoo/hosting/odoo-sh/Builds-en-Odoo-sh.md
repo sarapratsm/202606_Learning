@@ -82,7 +82,7 @@ No lo des por supuesto: mira qué tiene tu rama en *Settings → Behavior upon n
 | *New build* | Copia nueva de producción; se pierde lo que hubiera. | Quieres ensayar el despliegue tal como ocurrirá. |
 | *Do nothing* | Nada. | Necesitas congelar la base mientras alguien la usa. |
 
-En cualquier caso, *Rebuild* te da una copia nueva cuando la necesites.
+En cualquier caso, *Rebuild* te da una copia nueva cuando la necesites; el detalle está en [Rebuild en Odoo.sh](Rebuild-en-Odoo-sh.md).
 
 ### Producción: actualizar la base real
 

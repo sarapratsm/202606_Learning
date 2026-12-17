@@ -11,7 +11,7 @@ Está escrita para perfiles junior, sin dar por supuesta experiencia previa con 
 | Colección | Qué encontrarás |
 |---|---|
 | [Fundamentos](fundamentos/README.md) | Qué es Odoo, los módulos, los modelos de «persona» y el modo desarrollador. |
-| [Hosting](hosting/README.md) | Las plataformas donde vive una instalación. De momento, [Odoo.sh](hosting/odoo-sh/README.md): ramas, builds, logs y acceso a los datos. |
+| [Hosting](hosting/README.md) | Las plataformas donde vive una instalación. De momento, [Odoo.sh](hosting/odoo-sh/README.md): ramas, builds, rebuilds, logs y acceso a los datos. |
 | [Pruebas seguras](pruebas-seguras/README.md) | Entornos separados, copias neutralizadas y backups, en cualquier hosting. |
 | [Backend](backend/README.md) | Desarrollo en el servidor: [modelos y datos](backend/modelos-y-datos/README.md) (incluido [`create`](backend/modelos-y-datos/Metodo-create.md)), [vistas y filtros](backend/vistas-y-filtros/README.md), [configuración](backend/configuracion/README.md), [notificaciones](backend/notificaciones/README.md) e [integración con sistemas externos](backend/integracion-con-sistemas-externos/README.md). |
 | [Frontend](frontend/README.md) | El cliente web: assets, componentes Owl, plantillas QWeb, SCSS, systray y bus de eventos. |
